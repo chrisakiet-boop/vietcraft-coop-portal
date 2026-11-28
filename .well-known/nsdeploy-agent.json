@@ -1,7 +1,7 @@
 {
   "protocol": "nsdeploy-agent-mcp/v1",
-  "network": "akauto_portal",
-  "front_man": "akauto_concierge",
+  "network": "vietcraft_coop",
+  "front_man": "vietcraft_concierge",
   "available": false,
   "reason": "This is a static bundle; a public MCP facade requires an application host."
 }

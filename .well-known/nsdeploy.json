@@ -2,13 +2,13 @@
   "protocol": "nsdeploy-link/v1",
   "exports": [
     {
-      "network": "akauto_portal",
-      "front_man": "akauto_concierge",
+      "network": "vietcraft_coop",
+      "front_man": "vietcraft_concierge",
       "aliases": [
-        "akauto_portal",
-        "akauto_concierge"
+        "vietcraft_coop",
+        "vietcraft_concierge"
       ],
-      "url": "akauto_portal"
+      "url": "vietcraft_coop"
     }
   ],
   "imports": [],

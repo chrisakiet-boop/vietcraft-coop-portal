@@ -1,29 +1,28 @@
-// Interactive frontend controller for AKauto Saigon Open Agentic SME Service Portal.
-// Renders the 4 service packages, 2 HCMC workshop bay schedules, active agency campaign sync,
-// category filters, and quick-inspect detail sheet from catalog.js.
+// Interactive frontend controller for VietCraft & OCOP Cooperative Portal.
+// Renders the 4 Vietnamese heritage & 5-Star OCOP products with Direct FOB vs Middleman
+// price comparison, 4 cooperative export capacity cards, category filters, and quick-view sheet.
 import {
-  ACTIVE_CAMPAIGNS,
-  BAYS,
+  COOPERATIVES,
+  EXPORT_PROGRAMS,
   PORTAL_INFO,
-  SERVICES,
-  getBayAvailability,
-  getPromoSummary,
-  getServiceCatalog,
+  PRODUCTS,
+  getArtisanCapacity,
+  getCooperativeCatalog,
 } from "./catalog.js";
 
 export class PortalApp {
   constructor() {
     this.activeCategory = "all";
-    this.selectedServiceId = null;
+    this.selectedProductId = null;
   }
 
   init() {
     this.bindFilters();
     this.bindModal();
     this.renderMetrics();
-    this.renderServices();
-    this.renderBays();
-    this.renderCampaigns();
+    this.renderProducts();
+    this.renderCooperatives();
+    this.renderPrograms();
   }
 
   bindFilters() {
@@ -34,7 +33,7 @@ export class PortalApp {
         for (const item of buttons) {
           item.classList.toggle("active", item === button);
         }
-        this.renderServices();
+        this.renderProducts();
       });
     }
   }
@@ -60,49 +59,66 @@ export class PortalApp {
   }
 
   renderMetrics() {
-    const bayData = getBayAvailability("all");
-    const openEl = document.querySelector("#hud-open-slots");
-    const packagesEl = document.querySelector("#hud-packages");
+    const capacity = getArtisanCapacity("all");
+    const productsEl = document.querySelector("#hud-products");
+    const lotsEl = document.querySelector("#hud-ready-lots");
     const costEl = document.querySelector("#hud-server-cost");
-    if (openEl) {
-      openEl.textContent = `${bayData.total_open_slots} open today`;
+    const householdsEl = document.querySelector("#coop-households-pill");
+
+    if (productsEl) {
+      productsEl.textContent = `${PRODUCTS.length} heritage SKUs`;
     }
-    if (packagesEl) {
-      packagesEl.textContent = `${SERVICES.length} packages`;
+    if (lotsEl) {
+      lotsEl.textContent = `${capacity.total_ready_export_lots} lots ready`;
     }
     if (costEl) {
       costEl.textContent = `$${PORTAL_INFO.serverCostUsd}/mo static`;
     }
+    if (householdsEl) {
+      householdsEl.textContent = `${capacity.total_member_households} artisan & farmer households`;
+    }
   }
 
-  renderServices() {
-    const grid = document.querySelector("#services-grid");
+  renderProducts() {
+    const grid = document.querySelector("#products-grid");
     if (!grid) return;
 
-    const result = getServiceCatalog(this.activeCategory);
-    const items = result.ok ? result.services : [];
+    const result = getCooperativeCatalog(this.activeCategory);
+    const items = result.ok ? result.products : [];
 
-    grid.innerHTML = items.map((service) => `
-      <article class="service-card" data-service-id="${service.id}">
-        <div class="service-card-top">
-          <span class="service-code">${service.id}</span>
-          <span class="service-badge ${service.category === "window-film" ? "red" : "blue"}">${service.badge}</span>
+    grid.innerHTML = items.map((product) => `
+      <article class="product-card" data-product-id="${product.id}">
+        <div class="product-card-top">
+          <span class="product-code">${product.id}</span>
+          <span class="product-badge ${product.accentTone}">${product.badge}</span>
         </div>
-        <h3 class="service-name">${service.name}</h3>
-        <div class="service-price-row">
-          <span class="price-usd">$${service.priceUsd.toLocaleString("en-US")}</span>
-          <span class="price-vnd">${service.priceVnd}</span>
+        <h3 class="product-name">${product.name}</h3>
+        <div class="product-origin">${product.origin}</div>
+
+        <div class="price-compare-box">
+          <div class="fob-col">
+            <span class="price-caption">Direct FOB Price</span>
+            <span class="price-fob">${product.fobPriceLabel}</span>
+          </div>
+          <div class="mid-col">
+            <span class="price-caption">Middleman</span>
+            <span class="strike-price">${product.middlemanPriceLabel}</span>
+            <span class="savings-pill">-${product.buyerSavingsPct}% buyer cost</span>
+          </div>
         </div>
-        <div class="service-meta-row">
-          <span class="meta-chip">${service.duration}</span>
-          <span class="meta-chip">${service.warranty}</span>
+
+        <div class="product-meta-row">
+          <span class="meta-chip">${product.inventoryLabel}</span>
+          <span class="meta-chip">${product.keySpec}</span>
         </div>
-        <div class="service-promo">
-          <span class="promo-label">Promo</span>
-          <span>${service.promo}</span>
+
+        <div class="product-impact">
+          <span class="impact-label">Impact</span>
+          <span>${product.artisanIncomeUplift}</span>
         </div>
-        <div class="service-actions">
-          <button type="button" class="btn-quick-view" data-inspect="${service.id}">Quick View</button>
+
+        <div class="product-actions">
+          <button type="button" class="btn-quick-view" data-inspect="${product.id}">Quick View</button>
           <span class="bridge-tag">Bridge Ready</span>
         </div>
       </article>
@@ -116,63 +132,74 @@ export class PortalApp {
     }
   }
 
-  renderBays() {
-    const container = document.querySelector("#bays-grid");
+  renderCooperatives() {
+    const container = document.querySelector("#cooperatives-grid");
     if (!container) return;
 
-    container.innerHTML = BAYS.map((bay) => `
-      <article class="bay-card">
-        <div class="bay-header">
+    container.innerHTML = COOPERATIVES.map((coop) => `
+      <article class="coop-card">
+        <div class="coop-header">
           <div>
-            <h3 class="bay-title">${bay.branchName}</h3>
-            <p class="bay-address">${bay.address}</p>
+            <h3 class="coop-title">${coop.name}</h3>
+            <p class="coop-location">${coop.location} · ${coop.craftSpecialty}</p>
           </div>
-          <span class="slot-pill">${bay.openSlotsCount} / ${bay.totalBays} bays open</span>
+          <span class="lot-pill">${coop.readyExportLots} lots ready</span>
         </div>
-        <div class="slot-list">
-          ${bay.openSlots.map((slot) => `<span class="time-chip">${slot}</span>`).join("")}
+        <div class="coop-stock">${coop.readyStockSummary}</div>
+        <div class="cert-list">
+          ${coop.certifications.map((cert) => `<span class="cert-chip">${cert}</span>`).join("")}
         </div>
-        <div class="bay-footer">
-          <span>Hours: ${bay.hours}</span>
-          <span>Hotline: ${PORTAL_INFO.hotline}</span>
+        <div class="coop-footer">
+          <span>Lead time: ${coop.leadTime}</span>
+          <span>${coop.memberHouseholds} households</span>
         </div>
       </article>
     `).join("");
   }
 
-  renderCampaigns() {
-    const container = document.querySelector("#campaigns-list");
+  renderPrograms() {
+    const container = document.querySelector("#programs-list");
     if (!container) return;
 
-    container.innerHTML = ACTIVE_CAMPAIGNS.map((camp) => `
-      <div class="campaign-row">
-        <div class="campaign-main">
-          <div class="campaign-top">
-            <span class="campaign-id">${camp.id}</span>
-            <span class="campaign-status">${camp.status === "agency_ready" ? "Agency Ready" : "Queued"}</span>
+    container.innerHTML = EXPORT_PROGRAMS.map((prog) => `
+      <div class="program-row">
+        <div class="program-main">
+          <div class="program-top">
+            <span class="program-id">${prog.id}</span>
+            <span class="program-status">${prog.status === "export_ready" ? "Export Ready" : "Live Bridge"}</span>
           </div>
-          <div class="campaign-title">${camp.title}</div>
-          <div class="campaign-desc">${camp.summary}</div>
+          <div class="program-title">${prog.title}</div>
+          <div class="program-desc">${prog.summary}</div>
         </div>
-        <div class="campaign-assets">${camp.scriptAssets}</div>
+        <div class="program-impact">${prog.impactNote}</div>
       </div>
     `).join("");
   }
 
-  openQuickView(serviceId) {
-    const service = SERVICES.find((s) => s.id === serviceId);
+  openQuickView(productId) {
+    const product = PRODUCTS.find((p) => p.id === productId);
     const backdrop = document.querySelector("#quick-view-backdrop");
-    if (!service || !backdrop) return;
+    if (!product || !backdrop) return;
 
-    this.selectedServiceId = serviceId;
-    document.querySelector("#qv-code").textContent = service.id;
-    document.querySelector("#qv-badge").textContent = service.badge;
-    document.querySelector("#qv-title").textContent = service.name;
-    document.querySelector("#qv-price").textContent = `$${service.priceUsd.toLocaleString("en-US")} · ${service.priceVnd}`;
-    document.querySelector("#qv-duration").textContent = service.duration;
-    document.querySelector("#qv-warranty").textContent = service.warranty;
-    document.querySelector("#qv-promo").textContent = service.promo;
-    document.querySelector("#qv-highlights").innerHTML = service.highlights
+    this.selectedProductId = productId;
+    document.querySelector("#qv-code").textContent = product.id;
+
+    const badgeEl = document.querySelector("#qv-badge");
+    badgeEl.textContent = product.badge;
+    badgeEl.className = `product-badge ${product.accentTone}`;
+
+    document.querySelector("#qv-title").textContent = product.name;
+    document.querySelector("#qv-origin").textContent = `${product.origin} · ${product.cooperativeName}`;
+    document.querySelector("#qv-fob").textContent = product.fobPriceLabel;
+    document.querySelector("#qv-middleman").textContent = product.middlemanPriceLabel;
+    document.querySelector("#qv-savings").textContent = `-${product.buyerSavingsPct}% buyer cost`;
+    document.querySelector("#qv-inventory").textContent = product.inventoryLabel;
+    document.querySelector("#qv-leadtime").textContent = `${product.leadTime} · MOQ ${product.moq}`;
+    document.querySelector("#qv-impact").textContent = product.artisanIncomeUplift;
+    document.querySelector("#qv-certs").innerHTML = product.certifications
+      .map((cert) => `<span class="cert-chip">${cert}</span>`)
+      .join("");
+    document.querySelector("#qv-highlights").innerHTML = product.highlights
       .map((item) => `<li>${item}</li>`)
       .join("");
 
@@ -185,15 +212,14 @@ export class PortalApp {
     if (!backdrop) return;
     backdrop.classList.remove("open");
     backdrop.setAttribute("aria-hidden", "true");
-    this.selectedServiceId = null;
+    this.selectedProductId = null;
   }
 }
 
 export const App = {
   portal: new PortalApp(),
-  getServiceCatalog,
-  getBayAvailability,
-  getPromoSummary,
+  getCooperativeCatalog,
+  getArtisanCapacity,
 };
 
 if (typeof document !== "undefined") {

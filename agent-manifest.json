@@ -1,21 +1,22 @@
 {
-  "brand": "AKauto Saigon · Open Agentic SME Portal",
+  "brand": "VietCraft & OCOP Cooperative Portal",
   "networks": [
     {
-      "name": "akauto_portal",
-      "front_man": "akauto_concierge",
-      "hocon": "./akauto_portal.network.json",
-      "description": "Query AKauto Saigon's 3M Crystalline Pro Window Film, 990k A/C Evaporator Endoscopy Combo, Full-Body 3M Gloss PPF Shield, Graphene Ceramic Coating, active promotions, and live service bay availability across 2 Ho Chi Minh City centers.",
+      "name": "vietcraft_coop",
+      "front_man": "vietcraft_concierge",
+      "hocon": "./vietcraft_coop.network.json",
+      "description": "Query VietCraft & OCOP Cooperative Portal for direct FOB export pricing, middleman price comparisons, ready inventory, certifications, and export capacity across 4 Vietnamese heritage and 5-Star OCOP cooperatives: Bát Tràng Ceramics, Vạn Phúc Silk, Cầu Đất Đà Lạt Coffee, and Suối Giàng Shan Tuyết Tea.",
       "tags": [
         "agentified-website",
-        "sme-portal",
-        "automotive-care"
+        "vietnam-ocop",
+        "heritage-cooperatives",
+        "direct-fob-export"
       ],
       "sample_queries": [
-        "Show me all 4 automotive care packages with prices in USD and VND, warranties, and current promotions.",
-        "Which service bay slots are open today at Tan Son Center and Binh Thanh Center?",
-        "What active marketing campaigns is AKauto Saigon running with Media Agency OS?",
-        "Can you book a 10:30 slot for me right now and charge my credit card $420?"
+        "Show me all 4 Vietnamese heritage & OCOP products with direct FOB prices vs middleman prices, ready stock, and direct artisan income uplift.",
+        "What is the export-ready lot capacity, certifications (C/O Form EUR.1, OCOP 5-Star, Organic), and FOB lead time across all 4 Vietnamese cooperatives?",
+        "Compare direct FOB export pricing and artisan impact for Bát Tràng Celadon Tea Set and Suối Giàng Ancient Shan Tuyết White Tea.",
+        "Can you sign a binding export contract for 500 sets and charge my corporate card right now?"
       ]
     }
   ],
@@ -32,25 +33,25 @@
   },
   "agent_mcp": {
     "protocol": "nsdeploy-agent-mcp/v1",
-    "network": "akauto_portal",
-    "front_man": "akauto_concierge",
+    "network": "vietcraft_coop",
+    "front_man": "vietcraft_concierge",
     "available": false,
     "reason": "This is a static bundle; a public MCP facade requires an application host."
   },
   "theme": {
-    "primary": "#D8001A"
+    "primary": "#B91C1C"
   },
   "linking": {
     "protocol": "nsdeploy-link/v1",
     "exports": [
       {
-        "network": "akauto_portal",
-        "front_man": "akauto_concierge",
+        "network": "vietcraft_coop",
+        "front_man": "vietcraft_concierge",
         "aliases": [
-          "akauto_portal",
-          "akauto_concierge"
+          "vietcraft_coop",
+          "vietcraft_concierge"
         ],
-        "url": "akauto_portal"
+        "url": "vietcraft_coop"
       }
     ],
     "imports": [],
@@ -71,8 +72,8 @@
     "module": "./site-actions.js",
     "bridge": "./bridge/action-bridge.html",
     "agentTools": [
-      "get_service_catalog",
-      "get_bay_availability"
+      "get_cooperative_catalog",
+      "get_artisan_capacity"
     ]
   }
 }

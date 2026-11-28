@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="description" content="AKauto Saigon Open Agentic SME Service Portal — $0-server Open Agentic Web MVP 0.3 automotive care catalog, live bay availability across 2 Ho Chi Minh City centers, and cross-origin agent bridge." />
-  <title>AKauto Saigon · Open Agentic SME Service Portal</title>
+  <meta name="description" content="VietCraft & OCOP Cooperative Portal — $0-server Open Agentic Web MVP 0.3 direct FOB export catalog, cooperative capacity across 4 Vietnamese heritage villages & highland farms, and cross-origin agent bridge for VietOrigin Export OS 3D." />
+  <title>VietCraft &amp; OCOP Cooperative Portal · Open Agentic Export</title>
   <link rel="icon" href="favicon.svg" type="image/svg+xml" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -18,33 +18,33 @@
     <!-- FLOATING APPLE LIQUID GLASS TOP BAR -->
     <header class="top-hud">
       <div class="brand-group">
-        <div class="brand-logo" aria-hidden="true">AK</div>
+        <div class="brand-logo" aria-hidden="true">VC</div>
         <div class="brand-copy">
-          <div class="brand-title">AKauto Saigon</div>
-          <div class="brand-subtitle">Open Agentic SME Service Portal</div>
+          <div class="brand-title">VietCraft &amp; OCOP</div>
+          <div class="brand-subtitle">Vietnamese Cooperative Export Portal</div>
         </div>
         <div class="live-badge">
           <span class="live-dot"></span>
-          <span>Partner Site #2 · MVP 0.3</span>
+          <span>Partner Site #2 · vietcraft_coop</span>
         </div>
       </div>
 
       <div class="hud-metrics">
         <div class="metric-pill">
-          <span class="k">Catalog</span>
-          <span class="v red" id="hud-packages">4 packages</span>
+          <span class="k">OCOP Catalog</span>
+          <span class="v crimson" id="hud-products">4 heritage SKUs</span>
         </div>
         <div class="metric-pill">
-          <span class="k">Service Bays</span>
-          <span class="v blue" id="hud-open-slots">5 open today</span>
+          <span class="k">Export Capacity</span>
+          <span class="v celadon" id="hud-ready-lots">80 lots ready</span>
         </div>
         <div class="metric-pill">
           <span class="k">Hosting Cost</span>
-          <span class="v green" id="hud-server-cost">$0/mo static</span>
+          <span class="v gold" id="hud-server-cost">$0/mo static</span>
         </div>
       </div>
 
-      <div class="bridge-status-pill" title="Cross-origin read actions exposed via bridge/action-bridge.html">
+      <div class="bridge-status-pill" title="Cross-origin read actions exposed via bridge/action-bridge.html for VietOrigin Export OS 3D">
         <span class="bridge-dot"></span>
         <span>Cross-Origin Bridge: Ready</span>
       </div>
@@ -52,80 +52,81 @@
 
     <!-- MAIN WORKSPACE -->
     <main class="main-layout">
-      <!-- LEFT SME PORTAL VIEWPORT -->
-      <section class="portal-pane" aria-label="AKauto Saigon Service Catalog and Bay Availability">
+      <!-- LEFT COOPERATIVE PORTAL VIEWPORT -->
+      <section class="portal-pane" aria-label="VietCraft and OCOP Cooperative Export Catalog and Capacity">
         <!-- Hero Banner -->
         <div class="hero-card">
           <div class="hero-copy">
-            <div class="hero-eyebrow">Ho Chi Minh City · 377 Tan Son &amp; 34–36 Nguyen Huu Canh</div>
-            <h1>Local SME Automotive Care, Native to the Open Agentic Web</h1>
+            <div class="hero-eyebrow">Hà Nội · Đà Lạt, Lâm Đồng · Suối Giàng, Yên Bái</div>
+            <h1>Vietnamese Craft Villages &amp; 5-Star OCOP, Direct to the Open Agentic Web</h1>
             <p>
-              Published with <strong>$0 server cost</strong> so any AI Agency (like Media Agency OS 3D) or personal assistant can verify real 3M Crystalline pricing, 990K A/C endoscopy promos, and live bay slots directly through our static cross-origin bridge.
+              Published with <strong>$0 server cost</strong> so <strong>VietOrigin Export OS 3D</strong> and global buyer agents can verify direct cooperative FOB prices against traditional middleman markups, inspect export-ready lots, and check C/O Form EUR.1 &amp; Organic certifications over our static cross-origin bridge.
             </p>
           </div>
           <div class="hero-pills">
-            <span class="spec-chip"><code>website_get_service_catalog</code></span>
-            <span class="spec-chip"><code>website_get_bay_availability</code></span>
+            <span class="spec-chip"><code>website_get_cooperative_catalog</code></span>
+            <span class="spec-chip"><code>website_get_artisan_capacity</code></span>
+            <span class="spec-chip gold">C/O Form EUR.1 · OCOP 5-Star</span>
             <span class="spec-chip accent">Read-Only · Zero PII</span>
           </div>
         </div>
 
-        <!-- Service Catalog Section -->
+        <!-- Cooperative Catalog Section -->
         <section class="section-block">
           <div class="section-head">
             <div>
-              <h2>Official Service Packages</h2>
-              <p class="section-sub">Transparent USD &amp; VND rates with official warranties and live promotions</p>
+              <h2>Direct FOB Heritage &amp; OCOP Catalog</h2>
+              <p class="section-sub">Transparent Direct FOB Price vs. Traditional Middleman Price with verified artisan &amp; farmer income uplift</p>
             </div>
-            <div class="filter-bar" role="group" aria-label="Filter services by category">
+            <div class="filter-bar" role="group" aria-label="Filter products by category">
               <button type="button" class="filter-btn active" data-category="all">All (4)</button>
-              <button type="button" class="filter-btn" data-category="window-film">3M Film</button>
-              <button type="button" class="filter-btn" data-category="ac-care">A/C 990K</button>
-              <button type="button" class="filter-btn" data-category="ppf">PPF</button>
-              <button type="button" class="filter-btn" data-category="ceramic">Ceramic</button>
+              <button type="button" class="filter-btn" data-category="ceramics">Ceramics</button>
+              <button type="button" class="filter-btn" data-category="silk">Silk</button>
+              <button type="button" class="filter-btn" data-category="coffee">Coffee</button>
+              <button type="button" class="filter-btn" data-category="tea">Tea</button>
             </div>
           </div>
-          <div id="services-grid" class="services-grid"></div>
+          <div id="products-grid" class="products-grid"></div>
         </section>
 
-        <!-- Workshop Bay Availability Section -->
+        <!-- Cooperative Export Capacity Section -->
         <section class="section-block">
           <div class="section-head">
             <div>
-              <h2>Today's Open Service Bays</h2>
-              <p class="section-sub">Live slot availability across both Ho Chi Minh City workshops</p>
+              <h2>Vietnamese Cooperative Export Capacity</h2>
+              <p class="section-sub">Live export-ready lots, certifications (C/O Form EUR.1, OCOP 5-Star, Organic), and FOB lead times across 4 cooperatives</p>
             </div>
-            <span class="section-pill">Hotline: 090 3939 683</span>
+            <span class="section-pill celadon" id="coop-households-pill">279 artisan &amp; farmer households</span>
           </div>
-          <div id="bays-grid" class="bays-grid"></div>
+          <div id="cooperatives-grid" class="cooperatives-grid"></div>
         </section>
 
-        <!-- Active Agency Campaign Sync -->
+        <!-- Cross-Site Export Program Sync -->
         <section class="section-block">
           <div class="section-head">
             <div>
-              <h2>Active Agency Campaign Briefs</h2>
-              <p class="section-sub">Discoverable by Media Agency OS 3D via cross-origin Open Agentic Web bridge</p>
+              <h2>Cross-Origin Export Corridor Sync</h2>
+              <p class="section-sub">Discoverable by VietOrigin Export OS 3D via <code>http://127.0.0.1:3890/vietcraft_coop</code></p>
             </div>
-            <span class="section-pill blue">Partner: Media Agency OS 3D</span>
+            <span class="section-pill gold">Partner: VietOrigin Export OS 3D</span>
           </div>
-          <div id="campaigns-list" class="campaigns-list"></div>
+          <div id="programs-list" class="programs-list"></div>
         </section>
       </section>
 
       <!-- RIGHT SIDEBAR: OPEN AGENTIC WEB ASSISTANT (BYOK) -->
-      <aside class="sidebar" aria-label="AKauto Saigon Open Agentic Web Assistant">
+      <aside class="sidebar" aria-label="VietCraft and OCOP Open Agentic Web Assistant">
         <div class="sidebar-header">
           <div class="sidebar-title-row">
             <span class="sidebar-dot"></span>
-            <h2>AKauto AI Concierge</h2>
+            <h2>VietCraft AI Concierge</h2>
           </div>
           <span class="byok-pill">BYOK</span>
         </div>
 
         <div class="sidebar-body">
           <div class="assistant-banner">
-            <strong>Open Agentic Web Assistant</strong> — Ask about our 4 service packages, 3M Crystalline promos, 990K A/C endoscopy combo, open bay slots in Tan Son or Binh Thanh, or active agency campaigns.
+            <strong>Open Agentic Web Assistant</strong> — Ask about our 4 Vietnamese heritage &amp; 5-Star OCOP products, direct FOB vs. middleman pricing, export-ready inventory, C/O Form EUR.1 / Organic certifications, or cooperative lead times.
             <p id="assistant-status" role="status">Connecting Open Agentic Web runtime…</p>
           </div>
 
@@ -150,35 +151,50 @@
     <div class="modal-sheet" role="dialog" aria-modal="true" aria-labelledby="qv-title">
       <div class="modal-top">
         <div class="modal-badges">
-          <span id="qv-code" class="service-code">3M-CR-PRO</span>
-          <span id="qv-badge" class="service-badge red">Flagship</span>
+          <span id="qv-code" class="product-code">BT-CELADON-01</span>
+          <span id="qv-badge" class="product-badge celadon">5-Star Heritage</span>
         </div>
         <button id="quick-view-close" type="button" class="close-btn" aria-label="Close quick view">✕</button>
       </div>
-      <h3 id="qv-title" class="modal-title">Service Title</h3>
-      <div id="qv-price" class="modal-price">$420 · 10,500,000 VND</div>
+      <h3 id="qv-title" class="modal-title">Product Title</h3>
+      <div id="qv-origin" class="modal-origin">Gia Lâm, Hà Nội · Bát Tràng Kiln Collective</div>
+
+      <div class="modal-price-compare">
+        <div class="modal-price-fob">
+          <span class="price-caption">Direct Cooperative FOB</span>
+          <strong id="qv-fob">$68/set FOB</strong>
+        </div>
+        <div class="modal-price-mid">
+          <span class="price-caption">Traditional Middleman</span>
+          <span id="qv-middleman" class="strike-price">$185/set</span>
+          <span id="qv-savings" class="savings-pill">-63% buyer cost</span>
+        </div>
+      </div>
 
       <div class="modal-specs">
         <div class="spec-box">
-          <span class="spec-label">Duration</span>
-          <strong id="qv-duration">120 mins</strong>
+          <span class="spec-label">Ready Inventory</span>
+          <strong id="qv-inventory">420 sets ready</strong>
         </div>
         <div class="spec-box">
-          <span class="spec-label">Warranty</span>
-          <strong id="qv-warranty">10-year electronic warranty</strong>
+          <span class="spec-label">Lead Time &amp; MOQ</span>
+          <strong id="qv-leadtime">10–14 days · MOQ 50 sets</strong>
         </div>
       </div>
 
-      <div class="modal-promo">
-        <span class="promo-label">Current Promo</span>
-        <span id="qv-promo">Promo details</span>
+      <div class="modal-impact">
+        <span class="impact-label">Social Impact</span>
+        <span id="qv-impact">+52% direct artisan income</span>
       </div>
 
-      <div class="modal-section-label">Key Specifications</div>
+      <div class="modal-section-label">Verified Certifications</div>
+      <div id="qv-certs" class="modal-cert-row"></div>
+
+      <div class="modal-section-label">Heritage &amp; Export Specifications</div>
       <ul id="qv-highlights" class="modal-list"></ul>
 
       <div class="modal-footer-note">
-        Read-only SME portal ($0 server). Call <strong>090 3939 683</strong> or visit Tan Son / Binh Thanh Center to confirm your bay slot.
+        Read-only cooperative portal ($0 static hosting). Contact the export desk at <strong>+84 24 3874 0950</strong> or connect via <strong>VietOrigin Export OS 3D</strong> to request a formal proforma invoice.
       </div>
     </div>
   </div>

@@ -1,18 +1,19 @@
-// Registers AKauto Saigon's page-local read actions with the Open Agentic Web browser runtime.
+// Registers VietCraft & OCOP Cooperative Portal's page-local read actions with the
+// Open Agentic Web browser runtime.
 // agent-manifest.json loads this module through "actions.module". Only names in
 // "actions.agentTools" become model tools, exposed as website_<name>.
-import { getBayAvailability, getServiceCatalog } from "./catalog.js";
+import { getArtisanCapacity, getCooperativeCatalog } from "./catalog.js";
 
 class SiteActions {
   static registerActions(actions) {
-    actions.register(SiteActions.getServiceCatalogAction());
-    actions.register(SiteActions.getBayAvailabilityAction());
+    actions.register(SiteActions.getCooperativeCatalogAction());
+    actions.register(SiteActions.getArtisanCapacityAction());
   }
 
-  static getServiceCatalogAction() {
+  static getCooperativeCatalogAction() {
     return {
-      name: "get_service_catalog",
-      description: "Read AKauto Saigon's official automotive care service catalog: 3M Crystalline Pro Window Film ($420 / 10,500,000 VND), 3M A/C Evaporator Endoscopy Combo ($39 / 990,000 VND), Full-Body 3M Gloss PPF Shield ($1,650 / 42,000,000 VND), Graphene Ceramic Coating ($320 / 8,000,000 VND), current promotions, warranties, and active agency campaign briefs. Read-only; changes nothing.",
+      name: "get_cooperative_catalog",
+      description: "Read VietCraft & OCOP Cooperative Portal's 4 Vietnamese heritage and 5-Star OCOP export products: Bát Tràng Hand-Carved Celadon Tea Set ($68/set FOB vs $185 middleman, 420 sets ready), Vạn Phúc Natural Mulberry Heritage Silk Scarf ($42/pc FOB vs $118 middleman, 650 pcs ready), Cầu Đất High-Altitude Honey Arabica Coffee ($14.50/kg FOB vs $36 middleman, 3,200 kg ready), and Suối Giàng Ancient Shan Tuyết White Tea ($95/kg FOB vs $240 middleman, 480 kg ready), including direct artisan/farmer income uplift and certifications. Read-only; changes nothing.",
       effect: "read",
       inputSchema: {
         type: "object",
@@ -20,41 +21,41 @@ class SiteActions {
         properties: {
           category: {
             type: "string",
-            enum: ["all", "window-film", "ac-care", "ppf", "ceramic"],
-            description: "Optional service category filter. Omit or pass 'all' to return all 4 services.",
+            enum: ["all", "ceramics", "silk", "coffee", "tea"],
+            description: "Optional product category filter. Omit or pass 'all' to return all 4 Vietnamese cooperative products.",
           },
         },
       },
-      execute: SiteActions.getServiceCatalog,
+      execute: SiteActions.getCooperativeCatalog,
     };
   }
 
-  static getServiceCatalog(args = {}) {
-    return getServiceCatalog(args.category);
+  static getCooperativeCatalog(args = {}) {
+    return getCooperativeCatalog(args.category);
   }
 
-  static getBayAvailabilityAction() {
+  static getArtisanCapacityAction() {
     return {
-      name: "get_bay_availability",
-      description: "Read today's open service-bay slots at AKauto Saigon's two Ho Chi Minh City centers: Tan Son Center (377 Tan Son) and Binh Thanh Center (34-36 Nguyen Huu Canh). Read-only; changes nothing.",
+      name: "get_artisan_capacity",
+      description: "Read live export-ready lot counts, member artisan/farmer households, certifications (C/O Form EUR.1, OCOP 5-Star, OEKO-TEX, Rainforest Alliance, EU/USDA Organic), and FOB lead times across 4 Vietnamese cooperatives: Bát Tràng Kiln Collective (Hà Nội), Vạn Phúc Silk Guild (Hà Nội), Cầu Đất Coffee Farmers Co-op (Lâm Đồng), and Suối Giàng Highland Tea Co-op (Yên Bái). Read-only; changes nothing.",
       effect: "read",
       inputSchema: {
         type: "object",
         additionalProperties: false,
         properties: {
-          branch: {
+          region: {
             type: "string",
-            enum: ["all", "tan_son", "binh_thanh"],
-            description: "Optional branch filter: 'all', 'tan_son', or 'binh_thanh'.",
+            enum: ["all", "hanoi", "lam_dong", "yen_bai"],
+            description: "Optional Vietnam region filter: 'all', 'hanoi', 'lam_dong', or 'yen_bai'.",
           },
         },
       },
-      execute: SiteActions.getBayAvailability,
+      execute: SiteActions.getArtisanCapacity,
     };
   }
 
-  static getBayAvailability(args = {}) {
-    return getBayAvailability(args.branch);
+  static getArtisanCapacity(args = {}) {
+    return getArtisanCapacity(args.region);
   }
 }
 
