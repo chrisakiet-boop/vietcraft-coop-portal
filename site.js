@@ -28,6 +28,7 @@ export class AssistantMount {
       if (!needsKey) {
         AssistantMount.greet();
       }
+      AssistantMount.installByokHelper();
       return booted.engine;
     } catch (error) {
       if (status) {
@@ -55,6 +56,64 @@ export class AssistantMount {
     if (document.activeElement === document.body || document.activeElement === null) {
       document.querySelector("#ns-input")?.focus();
     }
+  }
+
+  static installByokHelper() {
+    const keyInput = document.querySelector("#ns-key");
+    if (!keyInput || keyInput.dataset.smartByokBound) return;
+    keyInput.dataset.smartByokBound = "1";
+
+    const notice = document.createElement("div");
+    notice.id = "smart-byok-notice";
+    notice.style.cssText = "margin-top:6px;padding:8px 10px;border-radius:10px;font-size:12px;line-height:1.45;display:none;";
+    keyInput.closest("label")?.insertAdjacentElement("afterend", notice);
+
+    const setVal = (sel, val) => {
+      const el = document.querySelector(sel);
+      if (!el || !val) return;
+      el.value = val;
+      el.dispatchEvent(new Event("input", { bubbles: true }));
+      el.dispatchEvent(new Event("change", { bubbles: true }));
+    };
+
+    const detect = () => {
+      const k = keyInput.value.trim();
+      if (!k) {
+        notice.style.display = "none";
+        return;
+      }
+      if (k.startsWith("AQ.")) {
+        notice.style.display = "block";
+        notice.style.background = "rgba(255, 149, 0, 0.14)";
+        notice.style.border = "1px solid rgba(255, 149, 0, 0.35)";
+        notice.style.color = "#9a3412";
+        notice.innerHTML = '<strong>Vertex Express key (AQ.) detected:</strong> Browser BYOK requires a free <strong>Google AI Studio key (AIza...)</strong> from <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener noreferrer" style="color:#007aff;font-weight:600;">aistudio.google.com/apikey</a>, or click <strong>Connect with Otari</strong> below.';
+        return;
+      }
+      const presets = [
+        { prefix: "AIza", name: "Google AI Studio", router: "https://generativelanguage.googleapis.com/v1beta/openai", model: "gemini-2.5-flash" },
+        { prefix: "gsk_", name: "Groq", router: "https://api.groq.com/openai/v1", model: "llama-3.3-70b-versatile" },
+        { prefix: "sk-or-", name: "OpenRouter", router: "https://openrouter.ai/api/v1", model: "" },
+        { prefix: "sk-ant-", name: "Anthropic", router: "https://api.anthropic.com/v1", model: "" },
+        { prefix: "sk-", name: "OpenAI", router: "https://api.openai.com/v1", model: "gpt-4o-mini" },
+      ];
+      const match = presets.find((p) => k.startsWith(p.prefix));
+      if (match) {
+        setVal("#ns-router", match.router);
+        if (match.model) setVal("#ns-model", match.model);
+        setVal("#ns-profile-name", match.name);
+        notice.style.display = "block";
+        notice.style.background = "rgba(15, 118, 110, 0.1)";
+        notice.style.border = "1px solid rgba(15, 118, 110, 0.28)";
+        notice.style.color = "#0f766e";
+        notice.textContent = `Auto-configured provider: ${match.name}${match.model ? ` (${match.model})` : ""}. Click Save and start.`;
+      } else {
+        notice.style.display = "none";
+      }
+    };
+
+    keyInput.addEventListener("input", detect);
+    keyInput.addEventListener("paste", () => setTimeout(detect, 10));
   }
 }
 
