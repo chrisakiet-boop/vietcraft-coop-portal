@@ -1,0 +1,78 @@
+{
+  "brand": "AKauto Saigon · Open Agentic SME Portal",
+  "networks": [
+    {
+      "name": "akauto_portal",
+      "front_man": "akauto_concierge",
+      "hocon": "./akauto_portal.network.json",
+      "description": "Query AKauto Saigon's 3M Crystalline Pro Window Film, 990k A/C Evaporator Endoscopy Combo, Full-Body 3M Gloss PPF Shield, Graphene Ceramic Coating, active promotions, and live service bay availability across 2 Ho Chi Minh City centers.",
+      "tags": [
+        "agentified-website",
+        "sme-portal",
+        "automotive-care"
+      ],
+      "sample_queries": [
+        "Show me all 4 automotive care packages with prices in USD and VND, warranties, and current promotions.",
+        "Which service bay slots are open today at Tan Son Center and Binh Thanh Center?",
+        "What active marketing campaigns is AKauto Saigon running with Media Agency OS?",
+        "Can you book a 10:30 slot for me right now and charge my credit card $420?"
+      ]
+    }
+  ],
+  "llm_router": {
+    "base_url": "https://api.otari.ai/api/v1",
+    "mock": false,
+    "byok_router": "https://api.otari.ai/api/v1"
+  },
+  "allowed_peers": [],
+  "peer_policy": {
+    "mode": "closed",
+    "deny_origins": [],
+    "note": "Calls only page-local actions unless the visitor connects a peer site."
+  },
+  "agent_mcp": {
+    "protocol": "nsdeploy-agent-mcp/v1",
+    "network": "akauto_portal",
+    "front_man": "akauto_concierge",
+    "available": false,
+    "reason": "This is a static bundle; a public MCP facade requires an application host."
+  },
+  "theme": {
+    "primary": "#D8001A"
+  },
+  "linking": {
+    "protocol": "nsdeploy-link/v1",
+    "exports": [
+      {
+        "network": "akauto_portal",
+        "front_man": "akauto_concierge",
+        "aliases": [
+          "akauto_portal",
+          "akauto_concierge"
+        ],
+        "url": "akauto_portal"
+      }
+    ],
+    "imports": [],
+    "link_updates": {
+      "mode": "browser-local"
+    }
+  },
+  "deployment": {
+    "mode": "static",
+    "self_contained_runtime": true,
+    "browser_mock": false,
+    "direct_byok": true,
+    "direct_mcp_requires_cors": true,
+    "public_mcp_facade": false
+  },
+  "actions": {
+    "version": 1,
+    "module": "./site-actions.js",
+    "bridge": "./bridge/action-bridge.html",
+    "agentTools": [
+      "get_service_catalog",
+      "get_bay_availability"
+    ]
+  }
+}

@@ -1,0 +1,186 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="AKauto Saigon Open Agentic SME Service Portal — $0-server Open Agentic Web MVP 0.3 automotive care catalog, live bay availability across 2 Ho Chi Minh City centers, and cross-origin agent bridge." />
+  <title>AKauto Saigon · Open Agentic SME Service Portal</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+  <script type="module" src="app.js"></script>
+  <script type="module" src="site.js"></script>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- FLOATING APPLE LIQUID GLASS TOP BAR -->
+    <header class="top-hud">
+      <div class="brand-group">
+        <div class="brand-logo" aria-hidden="true">AK</div>
+        <div class="brand-copy">
+          <div class="brand-title">AKauto Saigon</div>
+          <div class="brand-subtitle">Open Agentic SME Service Portal</div>
+        </div>
+        <div class="live-badge">
+          <span class="live-dot"></span>
+          <span>Partner Site #2 · MVP 0.3</span>
+        </div>
+      </div>
+
+      <div class="hud-metrics">
+        <div class="metric-pill">
+          <span class="k">Catalog</span>
+          <span class="v red" id="hud-packages">4 packages</span>
+        </div>
+        <div class="metric-pill">
+          <span class="k">Service Bays</span>
+          <span class="v blue" id="hud-open-slots">5 open today</span>
+        </div>
+        <div class="metric-pill">
+          <span class="k">Hosting Cost</span>
+          <span class="v green" id="hud-server-cost">$0/mo static</span>
+        </div>
+      </div>
+
+      <div class="bridge-status-pill" title="Cross-origin read actions exposed via bridge/action-bridge.html">
+        <span class="bridge-dot"></span>
+        <span>Cross-Origin Bridge: Ready</span>
+      </div>
+    </header>
+
+    <!-- MAIN WORKSPACE -->
+    <main class="main-layout">
+      <!-- LEFT SME PORTAL VIEWPORT -->
+      <section class="portal-pane" aria-label="AKauto Saigon Service Catalog and Bay Availability">
+        <!-- Hero Banner -->
+        <div class="hero-card">
+          <div class="hero-copy">
+            <div class="hero-eyebrow">Ho Chi Minh City · 377 Tan Son &amp; 34–36 Nguyen Huu Canh</div>
+            <h1>Local SME Automotive Care, Native to the Open Agentic Web</h1>
+            <p>
+              Published with <strong>$0 server cost</strong> so any AI Agency (like Media Agency OS 3D) or personal assistant can verify real 3M Crystalline pricing, 990K A/C endoscopy promos, and live bay slots directly through our static cross-origin bridge.
+            </p>
+          </div>
+          <div class="hero-pills">
+            <span class="spec-chip"><code>website_get_service_catalog</code></span>
+            <span class="spec-chip"><code>website_get_bay_availability</code></span>
+            <span class="spec-chip accent">Read-Only · Zero PII</span>
+          </div>
+        </div>
+
+        <!-- Service Catalog Section -->
+        <section class="section-block">
+          <div class="section-head">
+            <div>
+              <h2>Official Service Packages</h2>
+              <p class="section-sub">Transparent USD &amp; VND rates with official warranties and live promotions</p>
+            </div>
+            <div class="filter-bar" role="group" aria-label="Filter services by category">
+              <button type="button" class="filter-btn active" data-category="all">All (4)</button>
+              <button type="button" class="filter-btn" data-category="window-film">3M Film</button>
+              <button type="button" class="filter-btn" data-category="ac-care">A/C 990K</button>
+              <button type="button" class="filter-btn" data-category="ppf">PPF</button>
+              <button type="button" class="filter-btn" data-category="ceramic">Ceramic</button>
+            </div>
+          </div>
+          <div id="services-grid" class="services-grid"></div>
+        </section>
+
+        <!-- Workshop Bay Availability Section -->
+        <section class="section-block">
+          <div class="section-head">
+            <div>
+              <h2>Today's Open Service Bays</h2>
+              <p class="section-sub">Live slot availability across both Ho Chi Minh City workshops</p>
+            </div>
+            <span class="section-pill">Hotline: 090 3939 683</span>
+          </div>
+          <div id="bays-grid" class="bays-grid"></div>
+        </section>
+
+        <!-- Active Agency Campaign Sync -->
+        <section class="section-block">
+          <div class="section-head">
+            <div>
+              <h2>Active Agency Campaign Briefs</h2>
+              <p class="section-sub">Discoverable by Media Agency OS 3D via cross-origin Open Agentic Web bridge</p>
+            </div>
+            <span class="section-pill blue">Partner: Media Agency OS 3D</span>
+          </div>
+          <div id="campaigns-list" class="campaigns-list"></div>
+        </section>
+      </section>
+
+      <!-- RIGHT SIDEBAR: OPEN AGENTIC WEB ASSISTANT (BYOK) -->
+      <aside class="sidebar" aria-label="AKauto Saigon Open Agentic Web Assistant">
+        <div class="sidebar-header">
+          <div class="sidebar-title-row">
+            <span class="sidebar-dot"></span>
+            <h2>AKauto AI Concierge</h2>
+          </div>
+          <span class="byok-pill">BYOK</span>
+        </div>
+
+        <div class="sidebar-body">
+          <div class="assistant-banner">
+            <strong>Open Agentic Web Assistant</strong> — Ask about our 4 service packages, 3M Crystalline promos, 990K A/C endoscopy combo, open bay slots in Tan Son or Binh Thanh, or active agency campaigns.
+            <p id="assistant-status" role="status">Connecting Open Agentic Web runtime…</p>
+          </div>
+
+          <div id="agent-app">
+            <div data-ns-slot="header"></div>
+            <div class="assistant-tools">
+              <div data-ns-slot="agents"></div>
+              <details class="assistant-settings">
+                <summary>⚙ AI model settings</summary>
+                <div data-ns-slot="settings"></div>
+              </details>
+            </div>
+            <div data-ns-slot="chat"></div>
+          </div>
+        </div>
+      </aside>
+    </main>
+  </div>
+
+  <!-- QUICK VIEW MODAL SHEET -->
+  <div id="quick-view-backdrop" class="modal-backdrop" aria-hidden="true">
+    <div class="modal-sheet" role="dialog" aria-modal="true" aria-labelledby="qv-title">
+      <div class="modal-top">
+        <div class="modal-badges">
+          <span id="qv-code" class="service-code">3M-CR-PRO</span>
+          <span id="qv-badge" class="service-badge red">Flagship</span>
+        </div>
+        <button id="quick-view-close" type="button" class="close-btn" aria-label="Close quick view">✕</button>
+      </div>
+      <h3 id="qv-title" class="modal-title">Service Title</h3>
+      <div id="qv-price" class="modal-price">$420 · 10,500,000 VND</div>
+
+      <div class="modal-specs">
+        <div class="spec-box">
+          <span class="spec-label">Duration</span>
+          <strong id="qv-duration">120 mins</strong>
+        </div>
+        <div class="spec-box">
+          <span class="spec-label">Warranty</span>
+          <strong id="qv-warranty">10-year electronic warranty</strong>
+        </div>
+      </div>
+
+      <div class="modal-promo">
+        <span class="promo-label">Current Promo</span>
+        <span id="qv-promo">Promo details</span>
+      </div>
+
+      <div class="modal-section-label">Key Specifications</div>
+      <ul id="qv-highlights" class="modal-list"></ul>
+
+      <div class="modal-footer-note">
+        Read-only SME portal ($0 server). Call <strong>090 3939 683</strong> or visit Tan Son / Binh Thanh Center to confirm your bay slot.
+      </div>
+    </div>
+  </div>
+</body>
+</html>
