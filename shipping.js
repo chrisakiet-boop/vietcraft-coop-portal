@@ -14,12 +14,12 @@ const REGION_AIR_CARRIERS = Object.freeze({
 const SEA_CARRIERS = "Maersk · CMA CGM · ONE (Ocean Network Express)";
 
 export const SHIPMENT_STAGES = Object.freeze([
-  "1. Kiểm định tại xưởng",
-  "2. Đóng gói ShockWatch",
-  "3. Hải quan & C/O EUR.1",
-  "4. Bàn giao Hãng bay (HAN/SGN)",
-  "5. Đang vận chuyển",
-  "6. Giao tận tay",
+  "1. Artisan Lot Verified",
+  "2. ShockWatch Packing",
+  "3. Customs & C/O EUR.1",
+  "4. Carrier Handover (HAN/SGN)",
+  "5. In-Transit",
+  "6. Delivered",
 ]);
 
 export const SAMPLE_SHIPMENTS = Object.freeze({

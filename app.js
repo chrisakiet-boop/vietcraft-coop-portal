@@ -12,27 +12,19 @@ import {
 } from "./catalog.js";
 import {
   CONTINENTS,
-  ORIGIN_HUB,
   SAMPLE_SHIPMENTS,
-  SHIPMENT_STAGES,
   SHIPPING_COUNTRIES,
   calculateLandedCost,
 } from "./shipping.js";
 import { BuyerVault } from "./vault.js";
-
-const SVG_NS = "http://www.w3.org/2000/svg";
+import { ExportWorldMap } from "./world-map.js";
+import { LANGUAGES, i18n } from "./i18n.js";
 
 function formatUsd(amount) {
   return `$${Number(amount).toLocaleString("en-US", {
     minimumFractionDigits: 2,
     maximumFractionDigits: 2,
   })}`;
-}
-
-function getTariffTierClass(rate) {
-  if (rate <= 0) return "fta0";
-  if (rate <= 0.05) return "mid";
-  return "high";
 }
 
 export class PortalApp {
@@ -46,6 +38,7 @@ export class PortalApp {
     this.calcCountry = "DE";
     this.calcQty = 50;
     this.calcMode = "sea";
+    this.worldMap = null;
 
     // Encrypted Buyer Profile Vault (local Web Crypto AES-256-GCM)
     this.vault = new BuyerVault();
@@ -56,6 +49,7 @@ export class PortalApp {
   }
 
   init() {
+    this.initLanguageSwitcher();
     this.bindFilters();
     this.bindModal();
     this.initCalculator();
@@ -66,10 +60,75 @@ export class PortalApp {
     this.renderProducts();
     this.renderCooperatives();
     this.renderPrograms();
-    this.renderWorldMap();
+    this.initWorldMap();
     this.renderLandedCost();
     this.renderTracker();
     this.renderAppointments();
+    i18n.applyToDocument();
+  }
+
+  initLanguageSwitcher() {
+    const toggleBtn = document.querySelector("#lang-toggle-btn");
+    const dropdown = document.querySelector("#lang-dropdown");
+    const codeLabel = document.querySelector("#lang-current-code");
+    if (!toggleBtn || !dropdown || !codeLabel) return;
+
+    const renderOptions = () => {
+      const current = i18n.getLang();
+      const meta = i18n.getLangMeta(current);
+      codeLabel.textContent = meta.short;
+      dropdown.innerHTML = LANGUAGES.map((lang) => `
+        <button type="button" class="lang-option ${lang.code === current ? "active" : ""}" role="option" aria-selected="${lang.code === current}" data-lang="${lang.code}">
+          <span>${lang.native}</span>
+          <span class="lang-option-code">${lang.short}</span>
+        </button>
+      `).join("");
+
+      for (const opt of dropdown.querySelectorAll("[data-lang]")) {
+        opt.addEventListener("click", () => {
+          const next = opt.dataset.lang;
+          dropdown.hidden = true;
+          toggleBtn.setAttribute("aria-expanded", "false");
+          i18n.setLang(next);
+        });
+      }
+    };
+
+    toggleBtn.addEventListener("click", (event) => {
+      event.stopPropagation();
+      const willOpen = dropdown.hidden;
+      dropdown.hidden = !willOpen;
+      toggleBtn.setAttribute("aria-expanded", String(willOpen));
+    });
+
+    document.addEventListener("click", (event) => {
+      if (!dropdown.hidden && !event.target.closest("#lang-switcher")) {
+        dropdown.hidden = true;
+        toggleBtn.setAttribute("aria-expanded", "false");
+      }
+    });
+
+    i18n.onChange(() => {
+      renderOptions();
+      this.syncMapLabels();
+      this.updateTopBarAuthButton();
+      this.renderProducts();
+      this.renderLandedCost();
+      this.renderTracker();
+      this.renderAppointments();
+    });
+
+    renderOptions();
+  }
+
+  syncMapLabels() {
+    if (!this.worldMap) return;
+    this.worldMap.updateLabels({
+      insetHeader: i18n.t("map.insetHeader"),
+      eastSea: i18n.t("map.eastSea"),
+      hoangSaInset: i18n.t("map.hoangSaInset"),
+      truongSaInset: i18n.t("map.truongSaInset"),
+    });
   }
 
   bindFilters() {
@@ -222,105 +281,31 @@ export class PortalApp {
     this.renderLandedCost();
   }
 
+  initWorldMap() {
+    this.worldMap = new ExportWorldMap("#export-world-map", {
+      countries: SHIPPING_COUNTRIES,
+      onSelectCountry: (code) => this.setDestinationCountry(code),
+      labels: {
+        insetHeader: i18n.t("map.insetHeader"),
+        eastSea: i18n.t("map.eastSea"),
+        hoangSaInset: i18n.t("map.hoangSaInset"),
+        truongSaInset: i18n.t("map.truongSaInset"),
+      },
+    });
+    this.worldMap.init({
+      selectedCountry: this.calcCountry,
+      shippingMode: this.calcMode,
+      activeContinent: this.activeContinent,
+    });
+  }
+
   renderWorldMap() {
-    const nodesLayer = document.querySelector("#map-nodes-layer");
-    const routeLayer = document.querySelector("#map-route-layer");
-    if (!nodesLayer || !routeLayer) return;
-
-    const selected = SHIPPING_COUNTRIES.find((c) => c.code === this.calcCountry) || SHIPPING_COUNTRIES[0];
-
-    // 1. Draw glowing curved Bezier route from Vietnam to selected country
-    const ox = ORIGIN_HUB.mapX;
-    const oy = ORIGIN_HUB.mapY;
-    const dx = selected.mapX;
-    const dy = selected.mapY;
-    const midX = (ox + dx) / 2;
-    const dist = Math.hypot(dx - ox, dy - oy);
-    const arcLift = Math.min(135, Math.max(42, dist * 0.28));
-    const ctrlY = Math.min(oy, dy) - arcLift;
-    const pathD = `M ${ox} ${oy} Q ${midX} ${ctrlY} ${dx} ${dy}`;
-
-    const modeTag = this.calcMode === "air"
-      ? `✈ Air Express · ${selected.airDays}`
-      : `🚢 Sea LCL · ${selected.seaDays}`;
-
-    // Quadratic Bezier midpoint at t=0.5
-    const labelX = 0.25 * ox + 0.5 * midX + 0.25 * dx;
-    const labelY = 0.25 * oy + 0.5 * ctrlY + 0.25 * dy;
-    const badgeWidth = Math.max(122, modeTag.length * 6.4 + 18);
-
-    routeLayer.innerHTML = `
-      <path d="${pathD}" class="map-route-halo" fill="none" stroke="url(#routeGlowGrad)" stroke-width="6" stroke-linecap="round" opacity="0.22"/>
-      <path d="${pathD}" class="map-route-line ${this.calcMode}" fill="none" stroke="url(#routeGlowGrad)" stroke-width="2.8" stroke-linecap="round" filter="url(#routeShadow)"/>
-      <g transform="translate(${labelX - badgeWidth / 2}, ${Math.max(12, labelY - 12)})">
-        <rect width="${badgeWidth}" height="22" rx="11" fill="rgba(255, 255, 255, 0.96)" stroke="rgba(15, 118, 110, 0.32)" stroke-width="1"/>
-        <text x="${badgeWidth / 2}" y="14.5" text-anchor="middle" fill="#0F766E" font-size="10" font-weight="700">${modeTag}</text>
-      </g>
-    `;
-
-    // 2. Render 12 interactive clickable country nodes
-    nodesLayer.innerHTML = "";
-    for (const country of SHIPPING_COUNTRIES) {
-      const isSelected = country.code === selected.code;
-      const isDimmed = this.activeContinent !== "all" && country.continent !== this.activeContinent;
-      const tier = getTariffTierClass(country.tariffRate);
-
-      const g = document.createElementNS(SVG_NS, "g");
-      g.setAttribute("class", `map-country-node tier-${tier} ${isSelected ? "selected" : ""} ${isDimmed ? "dimmed" : ""}`);
-      g.setAttribute("transform", `translate(${country.mapX}, ${country.mapY})`);
-      g.setAttribute("role", "button");
-      g.setAttribute("tabindex", "0");
-      g.setAttribute("aria-label", `${country.name} (${country.code}), ${country.tradeAgreement}`);
-      g.dataset.countryCode = country.code;
-
-      if (isSelected) {
-        const ring = document.createElementNS(SVG_NS, "circle");
-        ring.setAttribute("r", "15");
-        ring.setAttribute("class", "node-active-ring");
-        g.appendChild(ring);
-      }
-
-      const halo = document.createElementNS(SVG_NS, "circle");
-      halo.setAttribute("r", isSelected ? "9" : "7");
-      halo.setAttribute("class", "node-halo");
-      g.appendChild(halo);
-
-      const dot = document.createElementNS(SVG_NS, "circle");
-      dot.setAttribute("r", isSelected ? "5.5" : "4.2");
-      dot.setAttribute("class", "node-core");
-      g.appendChild(dot);
-
-      const labelBg = document.createElementNS(SVG_NS, "rect");
-      const textStr = isSelected ? `${country.code} · ${Math.round(country.tariffRate * 1000) / 10}%` : country.code;
-      const w = isSelected ? 64 : 26;
-      const offsetY = country.code === "NL" ? -22 : (country.code === "FR" ? 10 : -20);
-      labelBg.setAttribute("x", String(-w / 2));
-      labelBg.setAttribute("y", String(offsetY));
-      labelBg.setAttribute("width", String(w));
-      labelBg.setAttribute("height", "16");
-      labelBg.setAttribute("rx", "8");
-      labelBg.setAttribute("class", "node-pill-bg");
-      g.appendChild(labelBg);
-
-      const txt = document.createElementNS(SVG_NS, "text");
-      txt.setAttribute("x", "0");
-      txt.setAttribute("y", String(offsetY + 11.2));
-      txt.setAttribute("text-anchor", "middle");
-      txt.setAttribute("class", "node-pill-text");
-      txt.textContent = textStr;
-      g.appendChild(txt);
-
-      const activate = () => this.setDestinationCountry(country.code);
-      g.addEventListener("click", activate);
-      g.addEventListener("keydown", (e) => {
-        if (e.key === "Enter" || e.key === " ") {
-          e.preventDefault();
-          activate();
-        }
-      });
-
-      nodesLayer.appendChild(g);
-    }
+    if (!this.worldMap) return;
+    this.worldMap.update({
+      selectedCountry: this.calcCountry,
+      shippingMode: this.calcMode,
+      activeContinent: this.activeContinent,
+    });
   }
 
   renderLandedCost() {
@@ -357,29 +342,29 @@ export class PortalApp {
       <div class="ledger-grid">
         <div class="ledger-breakdown">
           <div class="ledger-row">
-            <span>Direct Cooperative FOB (${res.quantity.toLocaleString("en-US")} × ${formatUsd(res.unitFobUsd)}/${res.fobUnit})</span>
+            <span>${i18n.t("ledger.fob")} (${res.quantity.toLocaleString("en-US")} × ${formatUsd(res.unitFobUsd)}/${res.fobUnit})</span>
             <strong>${formatUsd(res.fobSubtotalUsd)}</strong>
           </div>
           <div class="ledger-row">
-            <span>${res.shippingModeLabel} Freight &amp; Port/Airport Handling (${res.totalWeightKg} kg)</span>
+            <span>${res.shippingModeLabel} · ${i18n.t("ledger.freight")} (${res.totalWeightKg} kg)</span>
             <strong>${formatUsd(res.freightUsd)}</strong>
           </div>
           <div class="ledger-row">
-            <span>Export Cargo Insurance (1.5% CIF)</span>
+            <span>${i18n.t("ledger.insurance")}</span>
             <strong>${formatUsd(res.insuranceUsd)}</strong>
           </div>
           <div class="ledger-row ${res.tariffRatePct === 0 ? "highlight-zero" : ""}">
-            <span>Import Customs Tariff (${res.tariffRatePct}% · ${res.tradeAgreement})</span>
+            <span>${i18n.t("ledger.tariff")} (${res.tariffRatePct}% · ${res.tradeAgreement})</span>
             <strong>${res.tariffRatePct === 0 ? "$0.00 (0% FTA)" : formatUsd(res.customsTariffUsd)}</strong>
           </div>
           <div class="ledger-row">
-            <span>Export Compliance &amp; Clearance (${res.complianceLabel})</span>
+            <span>${i18n.t("ledger.compliance")} (${res.complianceLabel})</span>
             <strong>${formatUsd(res.complianceFeeUsd)}</strong>
           </div>
           <div class="ledger-total-row">
             <div>
-              <span class="total-label">Total Landed Cost (${res.countryCode})</span>
-              <span class="unit-sub">Unit Landed: <strong>${formatUsd(res.unitLandedUsd)} / ${res.fobUnit}</strong></span>
+              <span class="total-label">${i18n.t("ledger.total")} (${res.countryCode})</span>
+              <span class="unit-sub">${i18n.t("ledger.unitLanded")}: <strong>${formatUsd(res.unitLandedUsd)} / ${res.fobUnit}</strong></span>
             </div>
             <strong class="total-figure">${formatUsd(res.totalLandedUsd)}</strong>
           </div>
@@ -387,17 +372,17 @@ export class PortalApp {
 
         <div class="ledger-impact-col">
           <div class="impact-stat-card savings">
-            <span class="stat-k">vs. Traditional Middleman Channel</span>
+            <span class="stat-k">${i18n.t("ledger.vsMiddleman")}</span>
             <div class="stat-compare-line">
               <span class="strike-price">${formatUsd(res.middlemanTotalUsd)}</span>
               <span class="savings-pill">-${res.buyerSavingsPct}%</span>
             </div>
-            <div class="stat-v celadon">Save ${formatUsd(res.buyerSavingsUsd)}</div>
+            <div class="stat-v celadon">${i18n.t("ledger.save")} ${formatUsd(res.buyerSavingsUsd)}</div>
             <span class="stat-note">Transparent direct-to-cooperative export pricing</span>
           </div>
 
           <div class="impact-stat-card artisan">
-            <span class="stat-k">Direct to Vietnamese Artisans / Farmers</span>
+            <span class="stat-k">${i18n.t("ledger.directArtisan")}</span>
             <div class="stat-v gold">${formatUsd(res.directToArtisanUsd)}</div>
             <span class="stat-note">Verified farmgate &amp; kiln payout retained in Vietnam</span>
           </div>
@@ -623,7 +608,7 @@ export class PortalApp {
       labelEl.textContent = `Unlock Vault (${env.email})`;
     } else {
       authBtn.classList.remove("signed-in");
-      labelEl.textContent = "Buyer Sign In (Email)";
+      labelEl.textContent = i18n.t("auth.signIn");
     }
   }
 
@@ -672,13 +657,13 @@ export class PortalApp {
 
           <div class="price-compare-box">
             <div class="fob-col">
-              <span class="price-caption">Direct FOB Price</span>
+              <span class="price-caption">${i18n.t("card.directFob")}</span>
               <span class="price-fob">${product.fobPriceLabel}</span>
             </div>
             <div class="mid-col">
-              <span class="price-caption">Middleman</span>
+              <span class="price-caption">${i18n.t("card.middleman")}</span>
               <span class="strike-price">${product.middlemanPriceLabel}</span>
-              <span class="savings-pill">-${product.buyerSavingsPct}% buyer cost</span>
+              <span class="savings-pill">-${product.buyerSavingsPct}%</span>
             </div>
           </div>
 
@@ -688,13 +673,13 @@ export class PortalApp {
           </div>
 
           <div class="product-impact">
-            <span class="impact-label">Impact</span>
+            <span class="impact-label">${i18n.t("card.impact")}</span>
             <span>${product.artisanIncomeUplift}</span>
           </div>
 
           <div class="product-actions">
-            <button type="button" class="btn-quick-view" data-inspect="${product.id}">Quick View</button>
-            <button type="button" class="btn-estimate-ship" data-ship-sku="${product.id}">Landed Cost →</button>
+            <button type="button" class="btn-quick-view" data-inspect="${product.id}">${i18n.t("card.quickView")}</button>
+            <button type="button" class="btn-estimate-ship" data-ship-sku="${product.id}">${i18n.t("card.landedCost")}</button>
           </div>
         </div>
       </article>
@@ -847,6 +832,8 @@ export class PortalApp {
       return;
     }
 
+    const stages = i18n.getShipmentStages();
+
     container.innerHTML = `
       <div class="tracker-meta-head">
         <div>
@@ -855,7 +842,7 @@ export class PortalApp {
             <span class="agreement-pill zero-duty">${shipment.tradeDoc}</span>
           </div>
           <div class="tracker-title">${shipment.productName}</div>
-          <div class="tracker-sub">${shipment.origin} → <strong>${shipment.destination}</strong> · Carrier: <strong>${shipment.carrier}</strong></div>
+          <div class="tracker-sub">${shipment.origin} → <strong>${shipment.destination}</strong> · ${i18n.t("tracker.carrier")} <strong>${shipment.carrier}</strong></div>
         </div>
         <div class="tracker-eta-box">
           <strong>${shipment.eta}</strong>
@@ -864,7 +851,7 @@ export class PortalApp {
       </div>
 
       <div class="tracker-stepper" role="list" aria-label="6-stage shipment progress">
-        ${SHIPMENT_STAGES.map((label, idx) => {
+        ${stages.map((label, idx) => {
           const stepNum = idx + 1;
           const state = stepNum < shipment.currentStep
             ? "done"
@@ -879,7 +866,7 @@ export class PortalApp {
       </div>
 
       <div class="tracker-status-line">
-        <strong>Latest telemetry:</strong> ${shipment.lastUpdate}
+        <strong>${i18n.t("tracker.latest")}</strong> ${shipment.lastUpdate}
       </div>
     `;
   }
@@ -936,7 +923,7 @@ export class PortalApp {
     const list = document.querySelector("#scheduler-list");
     if (!list) return;
     if (!this.appointments.length) {
-      list.innerHTML = `<div class="sched-empty">No inspection appointments scheduled in this session yet.</div>`;
+      list.innerHTML = `<div class="sched-empty">${i18n.t("sched.empty")}</div>`;
       return;
     }
     list.innerHTML = this.appointments.map((apt) => `
