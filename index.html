@@ -60,10 +60,6 @@
           <div class="brand-title">VietCraft &amp; OCOP</div>
           <div class="brand-subtitle" data-i18n="brand.subtitle">Vietnamese Cooperative Export Portal</div>
         </div>
-        <div class="live-badge">
-          <span class="live-dot"></span>
-          <span data-i18n="hud.partnerBadge">Partner Site #2 · vietcraft_coop</span>
-        </div>
       </div>
 
       <div class="hud-metrics">
@@ -82,11 +78,6 @@
       </div>
 
       <div class="hud-right-actions">
-        <div class="bridge-status-pill" title="Cross-origin read actions exposed via bridge/action-bridge.html for VietOrigin Export OS 3D">
-          <span class="bridge-dot"></span>
-          <span data-i18n="hud.bridge">Bridge: 3 Actions</span>
-        </div>
-
         <div class="lang-switcher" id="lang-switcher">
           <button id="lang-toggle-btn" type="button" class="lang-toggle-btn" aria-haspopup="listbox" aria-expanded="false" title="Switch portal language (20 global commercial languages)">
             <span aria-hidden="true">🌐</span>
@@ -121,18 +112,15 @@
                 Published with $0 server cost so VietOrigin Export OS 3D and global buyer agents can verify direct cooperative FOB prices against middleman markups, calculate real EVFTA / CPTPP landed costs across 12 countries, and inspect C/O Form EUR.1 &amp; Organic lots over our static cross-origin bridge.
               </p>
             </div>
-            <div class="hero-pills">
-              <span class="spec-chip"><code>website_get_cooperative_catalog</code></span>
-              <span class="spec-chip"><code>website_get_artisan_capacity</code></span>
-              <span class="spec-chip"><code>website_calculate_landed_cost</code></span>
-              <span class="spec-chip gold" data-i18n="hero.pillEvfta">EVFTA 0% · C/O Form EUR.1</span>
-              <span class="spec-chip accent" data-i18n="hero.pillVault">AES-256 Local Vault · Zero PII to AI</span>
+            <div class="hero-cta-row">
+              <a href="#catalog-section" class="hero-cta-primary" data-i18n="catalog.title">Direct FOB Heritage &amp; OCOP Catalog</a>
+              <a href="#world-export-section" class="hero-cta-secondary" data-i18n="map.title">Global Export Corridors &amp; Landed-Cost Estimator</a>
             </div>
           </div>
         </div>
 
         <!-- Cooperative Catalog Section -->
-        <section class="section-block">
+        <section id="catalog-section" class="section-block">
           <div class="section-head">
             <div>
               <h2 data-i18n="catalog.title">Direct FOB Heritage &amp; OCOP Catalog</h2>
@@ -418,6 +406,41 @@
           </div>
           <div id="programs-list" class="programs-list"></div>
         </section>
+
+        <!-- GLOBAL STANDARD FOOTER: COPYRIGHT, COMPLIANCE & OPEN AGENTIC WEB TECHNICAL SPEC -->
+        <footer class="global-footer" aria-label="Site footer, trade compliance, and Open Agentic Web technical endpoints">
+          <div class="footer-grid">
+            <div class="footer-col">
+              <div class="footer-heading">VietCraft &amp; OCOP Cooperative Portal</div>
+              <p class="footer-copy" data-i18n="brand.subtitle">Vietnamese Cooperative Export Portal</p>
+              <div class="footer-badges">
+                <span class="footer-pill gold" data-i18n="hero.pillEvfta">EVFTA 0% · C/O Form EUR.1</span>
+                <span class="footer-pill accent" data-i18n="hero.pillVault">AES-256 Local Vault · Zero PII to AI</span>
+              </div>
+            </div>
+            <div class="footer-col">
+              <div class="footer-heading">Open Agentic Web MVP 0.3 · Cross-Origin Actions</div>
+              <div class="footer-code-list">
+                <code>website_get_cooperative_catalog</code>
+                <code>website_get_artisan_capacity</code>
+                <code>website_calculate_landed_cost</code>
+              </div>
+              <div class="footer-links">
+                <a href="./agent-manifest.json" target="_blank" rel="noopener">agent-manifest.json</a>
+                <span>·</span>
+                <a href="./vietcraft_coop.network.json" target="_blank" rel="noopener">vietcraft_coop.network.json</a>
+                <span>·</span>
+                <a href="./.well-known/nsdeploy.json" target="_blank" rel="noopener">.well-known/nsdeploy.json</a>
+                <span>·</span>
+                <a href="./bridge/action-bridge.html" target="_blank" rel="noopener">bridge/action-bridge.html</a>
+              </div>
+            </div>
+          </div>
+          <div class="footer-legal">
+            <span>© 2026 VietCraft &amp; OCOP Cooperative Portal · MIT Open Source · Built on Open Agentic Web MVP 0.3</span>
+            <span>Partner Network: <code>vietcraft_coop</code> · Bridge: 3 Read Actions · Zero-Backend Static Hosting</span>
+          </div>
+        </footer>
       </section>
 
       <!-- RIGHT SIDEBAR: OPEN AGENTIC WEB ASSISTANT (BYOK) -->
