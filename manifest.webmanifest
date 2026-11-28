@@ -1,0 +1,19 @@
+{
+  "name": "VietCraft & OCOP Cooperative Export Portal",
+  "short_name": "VietCraft OCOP",
+  "description": "Vietnamese Heritage Craft & 5-Star OCOP Direct FOB Export Portal with Interactive Global Landed-Cost Map, Live Shipment Tracker, and AES-256-GCM Encrypted Buyer Vault.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#faf8f4",
+  "theme_color": "#B91C1C",
+  "icons": [
+    {
+      "src": "./favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

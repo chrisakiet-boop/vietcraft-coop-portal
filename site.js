@@ -3,7 +3,7 @@
 // the FOB product catalog, cooperative capacity board, and quick-view UI continue working independently.
 
 export class AssistantMount {
-  static GREETING = "Welcome to VietCraft & OCOP Cooperative Portal. I can look up direct FOB export quotes, middleman price comparisons, ready inventory, certifications (C/O Form EUR.1, OCOP 5-Star, Organic), and shipping lead times across our 4 Vietnamese cooperatives: Bát Tràng Kiln Collective (Hà Nội), Vạn Phúc Silk Guild (Hà Nội), Cầu Đất Coffee Farmers Co-op (Đà Lạt, Lâm Đồng), and Suối Giàng Highland Tea Co-op (Yên Bái).";
+  static GREETING = "Welcome to VietCraft & OCOP Cooperative Portal. I can look up direct FOB export quotes, middleman price comparisons, ready inventory, certifications (C/O Form EUR.1, OCOP 5-Star, Organic), and itemized global landed costs (Air Express & Sea LCL, EVFTA 0% / CPTPP / MFN tariffs) to 12 countries across 5 continents for our 4 Vietnamese cooperatives.";
 
   static async start() {
     const status = document.querySelector("#assistant-status");

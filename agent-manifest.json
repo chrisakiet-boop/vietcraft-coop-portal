@@ -5,17 +5,19 @@
       "name": "vietcraft_coop",
       "front_man": "vietcraft_concierge",
       "hocon": "./vietcraft_coop.network.json",
-      "description": "Query VietCraft & OCOP Cooperative Portal for direct FOB export pricing, middleman price comparisons, ready inventory, certifications, and export capacity across 4 Vietnamese heritage and 5-Star OCOP cooperatives: Bát Tràng Ceramics, Vạn Phúc Silk, Cầu Đất Đà Lạt Coffee, and Suối Giàng Shan Tuyết Tea.",
+      "description": "Query VietCraft & OCOP Cooperative Portal for direct FOB export pricing, middleman price comparisons, ready inventory, certifications, cooperative export capacity, and itemized global landed-cost quotes across 5 continents and 12 destination countries (EVFTA 0%, CPTPP, ASEAN, US, Dubai, Brazil).",
       "tags": [
         "agentified-website",
         "vietnam-ocop",
         "heritage-cooperatives",
-        "direct-fob-export"
+        "direct-fob-export",
+        "landed-cost-calculator"
       ],
       "sample_queries": [
         "Show me all 4 Vietnamese heritage & OCOP products with direct FOB prices vs middleman prices, ready stock, and direct artisan income uplift.",
+        "Calculate the total landed cost to ship 100 Bát Tràng Celadon Tea Sets to Germany (DE) by Sea LCL under EVFTA 0% duty vs Air Express.",
+        "What is the landed cost and direct farmer payout for 250 kg of Cầu Đất Arabica Coffee shipped to Japan (JP) or the United States (US)?",
         "What is the export-ready lot capacity, certifications (C/O Form EUR.1, OCOP 5-Star, Organic), and FOB lead time across all 4 Vietnamese cooperatives?",
-        "Compare direct FOB export pricing and artisan impact for Bát Tràng Celadon Tea Set and Suối Giàng Ancient Shan Tuyết White Tea.",
         "Can you sign a binding export contract for 500 sets and charge my corporate card right now?"
       ]
     }
@@ -73,7 +75,8 @@
     "bridge": "./bridge/action-bridge.html",
     "agentTools": [
       "get_cooperative_catalog",
-      "get_artisan_capacity"
+      "get_artisan_capacity",
+      "calculate_landed_cost"
     ]
   }
 }

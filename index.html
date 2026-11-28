@@ -3,9 +3,14 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="description" content="VietCraft & OCOP Cooperative Portal — $0-server Open Agentic Web MVP 0.3 direct FOB export catalog, cooperative capacity across 4 Vietnamese heritage villages & highland farms, and cross-origin agent bridge for VietOrigin Export OS 3D." />
+  <meta name="description" content="VietCraft & OCOP Cooperative Portal — $0-server Open Agentic Web MVP 0.3 direct FOB export catalog, interactive global landed-cost world map across 5 continents & 12 countries, AES-256-GCM encrypted buyer vault, and cross-origin agent bridge for VietOrigin Export OS 3D." />
   <title>VietCraft &amp; OCOP Cooperative Portal · Open Agentic Export</title>
   <link rel="icon" href="favicon.svg" type="image/svg+xml" />
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <meta name="theme-color" content="#B91C1C" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="VietCraft OCOP" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet" />
@@ -18,7 +23,39 @@
     <!-- FLOATING APPLE LIQUID GLASS TOP BAR -->
     <header class="top-hud">
       <div class="brand-group">
-        <div class="brand-logo" aria-hidden="true">VC</div>
+        <div class="brand-logo" aria-hidden="true">
+          <svg viewBox="0 0 64 64" width="38" height="38" role="img" aria-label="VietCraft &amp; OCOP Dong Son Lotus Logo">
+            <defs>
+              <linearGradient id="hudVcBg" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#991B1B"/>
+                <stop offset="55%" stop-color="#B91C1C"/>
+                <stop offset="100%" stop-color="#7F1D1D"/>
+              </linearGradient>
+              <linearGradient id="hudVcGold" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#FDE68A"/>
+                <stop offset="50%" stop-color="#D9A75A"/>
+                <stop offset="100%" stop-color="#B4833E"/>
+              </linearGradient>
+            </defs>
+            <rect width="64" height="64" rx="16" fill="url(#hudVcBg)"/>
+            <circle cx="32" cy="32" r="24" fill="none" stroke="url(#hudVcGold)" stroke-width="1.6" stroke-dasharray="3 2.5" opacity="0.9"/>
+            <circle cx="32" cy="32" r="19" fill="none" stroke="url(#hudVcGold)" stroke-width="1.2" opacity="0.72"/>
+            <g stroke="url(#hudVcGold)" stroke-width="1.5" stroke-linecap="round" opacity="0.88">
+              <line x1="32" y1="10" x2="32" y2="15"/>
+              <line x1="32" y1="49" x2="32" y2="54"/>
+              <line x1="10" y1="32" x2="15" y2="32"/>
+              <line x1="49" y1="32" x2="54" y2="32"/>
+              <line x1="16.5" y1="16.5" x2="20" y2="20"/>
+              <line x1="44" y1="44" x2="47.5" y2="47.5"/>
+              <line x1="47.5" y1="16.5" x2="44" y2="20"/>
+              <line x1="20" y1="44" x2="16.5" y2="47.5"/>
+            </g>
+            <path d="M32 18 C36.5 24, 37.5 31, 32 38 C26.5 31, 27.5 24, 32 18 Z" fill="url(#hudVcGold)"/>
+            <path d="M32 38 C24 35.5, 19 30, 18.5 24 C23.5 25.5, 28.5 30, 32 38 Z" fill="url(#hudVcGold)" opacity="0.86"/>
+            <path d="M32 38 C40 35.5, 45 30, 45.5 24 C40.5 25.5, 35.5 30, 32 38 Z" fill="url(#hudVcGold)" opacity="0.86"/>
+            <path d="M21 41.5 Q32 46.5 43 41.5" fill="none" stroke="url(#hudVcGold)" stroke-width="2" stroke-linecap="round"/>
+          </svg>
+        </div>
         <div class="brand-copy">
           <div class="brand-title">VietCraft &amp; OCOP</div>
           <div class="brand-subtitle">Vietnamese Cooperative Export Portal</div>
@@ -44,30 +81,44 @@
         </div>
       </div>
 
-      <div class="bridge-status-pill" title="Cross-origin read actions exposed via bridge/action-bridge.html for VietOrigin Export OS 3D">
-        <span class="bridge-dot"></span>
-        <span>Cross-Origin Bridge: Ready</span>
+      <div class="hud-right-actions">
+        <div class="bridge-status-pill" title="Cross-origin read actions exposed via bridge/action-bridge.html for VietOrigin Export OS 3D">
+          <span class="bridge-dot"></span>
+          <span>Bridge: 3 Actions</span>
+        </div>
+
+        <button id="buyer-auth-btn" type="button" class="buyer-auth-btn" title="Sign in with Email and store phone &amp; shipping address locally encrypted with Web Crypto AES-256-GCM">
+          <span class="auth-lock-icon" aria-hidden="true">🔒</span>
+          <span id="buyer-auth-label">Buyer Sign In (Email)</span>
+        </button>
       </div>
     </header>
 
     <!-- MAIN WORKSPACE -->
     <main class="main-layout">
       <!-- LEFT COOPERATIVE PORTAL VIEWPORT -->
-      <section class="portal-pane" aria-label="VietCraft and OCOP Cooperative Export Catalog and Capacity">
-        <!-- Hero Banner -->
-        <div class="hero-card">
-          <div class="hero-copy">
-            <div class="hero-eyebrow">Hà Nội · Đà Lạt, Lâm Đồng · Suối Giàng, Yên Bái</div>
-            <h1>Vietnamese Craft Villages &amp; 5-Star OCOP, Direct to the Open Agentic Web</h1>
-            <p>
-              Published with <strong>$0 server cost</strong> so <strong>VietOrigin Export OS 3D</strong> and global buyer agents can verify direct cooperative FOB prices against traditional middleman markups, inspect export-ready lots, and check C/O Form EUR.1 &amp; Organic certifications over our static cross-origin bridge.
-            </p>
+      <section class="portal-pane" aria-label="VietCraft and OCOP Cooperative Export Catalog and Global Export Map">
+        <!-- Hero Banner with Full-Bleed Heritage Photography -->
+        <div class="hero-card hero-visual">
+          <div class="hero-media" aria-hidden="true">
+            <img src="./assets/hero-banner.jpg" alt="Vietnamese heritage crafts and 5-Star OCOP cooperative exports" />
+            <div class="hero-scrim"></div>
           </div>
-          <div class="hero-pills">
-            <span class="spec-chip"><code>website_get_cooperative_catalog</code></span>
-            <span class="spec-chip"><code>website_get_artisan_capacity</code></span>
-            <span class="spec-chip gold">C/O Form EUR.1 · OCOP 5-Star</span>
-            <span class="spec-chip accent">Read-Only · Zero PII</span>
+          <div class="hero-content">
+            <div class="hero-copy">
+              <div class="hero-eyebrow">Hà Nội · Đà Lạt, Lâm Đồng · Suối Giàng, Yên Bái</div>
+              <h1>Vietnamese Craft Villages &amp; 5-Star OCOP, Direct to the Open Agentic Web</h1>
+              <p>
+                Published with <strong>$0 server cost</strong> so <strong>VietOrigin Export OS 3D</strong> and global buyer agents can verify direct cooperative FOB prices against middleman markups, calculate real EVFTA / CPTPP landed costs across 12 countries, and inspect C/O Form EUR.1 &amp; Organic lots over our static cross-origin bridge.
+              </p>
+            </div>
+            <div class="hero-pills">
+              <span class="spec-chip"><code>website_get_cooperative_catalog</code></span>
+              <span class="spec-chip"><code>website_get_artisan_capacity</code></span>
+              <span class="spec-chip"><code>website_calculate_landed_cost</code></span>
+              <span class="spec-chip gold">EVFTA 0% · C/O Form EUR.1</span>
+              <span class="spec-chip accent">AES-256 Local Vault · Zero PII to AI</span>
+            </div>
           </div>
         </div>
 
@@ -87,6 +138,336 @@
             </div>
           </div>
           <div id="products-grid" class="products-grid"></div>
+        </section>
+
+        <!-- Interactive Flat World Map & Global Landed-Cost Calculator -->
+        <section id="world-export-section" class="section-block world-export-card" aria-label="Interactive Flat World Map and Global Export Landed-Cost Calculator">
+          <div class="section-head">
+            <div>
+              <h2>Global Export Corridors &amp; Landed-Cost Estimator</h2>
+              <p class="section-sub">Click any of the 12 destination markets across 5 continents to trace the route from Vietnam and calculate exact FOB + Freight + Insurance + Tariff + Clearance</p>
+            </div>
+            <span class="section-pill celadon" id="active-corridor-badge">Vietnam → Germany · EVFTA 0%</span>
+          </div>
+
+          <div id="continent-filter-bar" class="filter-bar continent-bar" role="group" aria-label="Filter destination countries by continent"></div>
+
+          <!-- Interactive Flat World Map (Apple / Stripe Studio Style) -->
+          <div class="world-map-stage">
+            <svg id="world-map-svg" class="world-map-svg" viewBox="0 0 1000 500" role="img" aria-label="Interactive Flat World Map showing export routes from Vietnam to 12 countries across 5 continents">
+              <defs>
+                <linearGradient id="mapOcean" x1="0" y1="0" x2="1" y2="1">
+                  <stop offset="0%" stop-color="#f8f6f1"/>
+                  <stop offset="55%" stop-color="#f2f6f5"/>
+                  <stop offset="100%" stop-color="#eef4f2"/>
+                </linearGradient>
+                <linearGradient id="routeGlowGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+                  <stop offset="0%" stop-color="#B91C1C"/>
+                  <stop offset="50%" stop-color="#D9A75A"/>
+                  <stop offset="100%" stop-color="#0F766E"/>
+                </linearGradient>
+                <filter id="routeShadow" x="-20%" y="-20%" width="140%" height="140%">
+                  <feDropShadow dx="0" dy="2" stdDeviation="3" flood-color="#0F766E" flood-opacity="0.35"/>
+                </filter>
+              </defs>
+
+              <rect width="1000" height="500" rx="18" fill="url(#mapOcean)"/>
+
+              <!-- Subtle Cartographic Graticule -->
+              <g class="map-graticule" stroke="rgba(28, 25, 23, 0.055)" stroke-width="1" fill="none">
+                <line x1="0" y1="100" x2="1000" y2="100"/>
+                <line x1="0" y1="200" x2="1000" y2="200"/>
+                <line x1="0" y1="300" x2="1000" y2="300" stroke-dasharray="4 4"/>
+                <line x1="0" y1="400" x2="1000" y2="400"/>
+                <line x1="200" y1="0" x2="200" y2="500"/>
+                <line x1="400" y1="0" x2="400" y2="500"/>
+                <line x1="600" y1="0" x2="600" y2="500"/>
+                <line x1="800" y1="0" x2="800" y2="500"/>
+              </g>
+
+              <!-- Clean Flat Continents -->
+              <g class="map-landmasses" fill="#e5e0d5" stroke="#ffffff" stroke-width="1.4" stroke-linejoin="round">
+                <!-- Greenland -->
+                <path d="M352,32 L416,24 L436,48 L412,86 L378,94 L350,68 Z"/>
+                <!-- North America -->
+                <path d="M72,90 L132,72 L226,64 L298,84 L326,120 L292,158 L260,186 L236,216 L204,228 L184,254 L164,234 L148,198 L112,174 L86,144 L62,116 Z"/>
+                <!-- South America -->
+                <path d="M242,272 L288,266 L336,294 L362,334 L344,382 L310,434 L286,466 L268,450 L262,404 L244,362 L232,312 Z"/>
+                <!-- Europe -->
+                <path d="M446,158 L462,126 L486,94 L526,76 L576,84 L592,114 L568,144 L548,164 L522,174 L496,178 L468,174 Z"/>
+                <!-- UK & Ireland -->
+                <path d="M460,118 L476,112 L482,138 L464,142 Z"/>
+                <!-- Africa -->
+                <path d="M454,202 L512,190 L574,200 L608,238 L620,282 L596,334 L574,388 L542,422 L512,414 L496,368 L480,320 L446,284 L436,244 Z"/>
+                <!-- Madagascar -->
+                <path d="M614,352 L626,356 L622,390 L610,384 Z"/>
+                <!-- Middle East & Asia -->
+                <path d="M578,108 L646,84 L742,76 L836,88 L902,112 L914,142 L870,174 L838,204 L810,238 L788,268 L768,268 L754,242 L724,236 L696,262 L674,244 L646,248 L612,240 L592,210 L574,186 L562,154 Z"/>
+                <!-- Japan -->
+                <path d="M854,166 L872,160 L880,188 L860,204 L850,192 Z"/>
+                <!-- Southeast Asia Islands (SG / Indonesia / Philippines) -->
+                <path d="M760,294 L792,298 L818,314 L782,318 L756,306 Z"/>
+                <path d="M812,262 L826,266 L828,288 L814,284 Z"/>
+                <!-- Australia -->
+                <path d="M786,348 L842,334 L896,348 L912,388 L884,424 L832,426 L788,402 Z"/>
+                <!-- New Zealand -->
+                <path d="M926,418 L942,412 L948,434 L930,442 Z"/>
+              </g>
+
+              <!-- Continent Watermarks -->
+              <g class="map-continent-labels" font-size="10.5" font-weight="700" fill="rgba(87, 83, 78, 0.55)" letter-spacing="0.08em">
+                <text x="150" y="152">NORTH AMERICA</text>
+                <text x="255" y="340">SOUTH AMERICA</text>
+                <text x="488" y="112">EUROPE</text>
+                <text x="612" y="214">MIDDLE EAST</text>
+                <text x="720" y="150">ASIA-PACIFIC</text>
+              </g>
+
+              <!-- Dynamic Route Arc Layer -->
+              <g id="map-route-layer"></g>
+
+              <!-- Origin Beacon: Vietnam -->
+              <g class="map-origin-node" transform="translate(778, 256)">
+                <circle r="16" class="origin-pulse"/>
+                <circle r="9" fill="rgba(185, 28, 28, 0.2)"/>
+                <circle r="5.5" fill="#B91C1C" stroke="#ffffff" stroke-width="2"/>
+                <g transform="translate(10, -14)">
+                  <rect x="0" y="-11" width="154" height="20" rx="10" fill="rgba(28, 25, 23, 0.88)"/>
+                  <text x="8" y="2.5" fill="#ffffff" font-size="9.5" font-weight="700">VN · Hải Phòng / Cát Lái</text>
+                </g>
+              </g>
+
+              <!-- Interactive 12 Country Nodes Layer -->
+              <g id="map-nodes-layer"></g>
+            </svg>
+
+            <div class="map-legend">
+              <span class="legend-item"><span class="legend-dot origin"></span>Vietnam Export Hub</span>
+              <span class="legend-item"><span class="legend-dot fta0"></span>0% Duty FTA (EVFTA / CPTPP / ASEAN)</span>
+              <span class="legend-item"><span class="legend-dot mid"></span>2–5% Preferential / MFN</span>
+              <span class="legend-item"><span class="legend-dot high"></span>6.5–12% MFN Tariff</span>
+            </div>
+          </div>
+
+          <!-- Calculator Controls Strip -->
+          <div class="calc-controls-bar">
+            <label class="calc-field">
+              <span>Heritage / OCOP Product</span>
+              <select id="calc-sku"></select>
+            </label>
+            <label class="calc-field">
+              <span>Destination Country (12 Markets)</span>
+              <select id="calc-country"></select>
+            </label>
+            <label class="calc-field calc-qty-field">
+              <span>Order Quantity</span>
+              <input id="calc-qty" type="number" min="1" max="100000" step="1" value="50" />
+            </label>
+            <div class="calc-field calc-mode-field">
+              <span>Shipping Mode</span>
+              <div class="mode-toggle" role="group" aria-label="Choose Sea LCL or Air Express">
+                <button type="button" class="mode-btn active" data-mode="sea">Sea LCL · 18–32d</button>
+                <button type="button" class="mode-btn" data-mode="air">Air Express · 4–6d</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Itemized Landed-Cost Breakdown Ledger -->
+          <div id="landed-cost-panel" class="landed-cost-panel"></div>
+        </section>
+
+        <!-- White-Glove Packaging, Preservation & Visual Proof Standard -->
+        <section class="section-block glass-panel-section" aria-label="White-Glove Packaging, Preservation and Visual Proof Standard">
+          <div class="section-head">
+            <div>
+              <h2>White-Glove Packaging, Preservation &amp; Visual Proof Standard</h2>
+              <p class="section-sub">Engineered for fragile artisan ceramics, humidity-sensitive silk, and aroma-critical highland coffee &amp; tea</p>
+            </div>
+            <span class="section-pill celadon">ShockWatch® · 100% Breakage Guarantee</span>
+          </div>
+
+          <div class="packaging-grid">
+            <article class="packaging-card">
+              <div class="pkg-head">
+                <span class="pkg-icon" aria-hidden="true">🏺</span>
+                <div>
+                  <h3>Bát Tràng Ceramics</h3>
+                  <span class="pkg-tag">Fragile · Impact Protected</span>
+                </div>
+              </div>
+              <p>5-ply export carton + <strong>CNC-cut EPE foam cradle</strong> fitted to every piece + honeycomb dividers + ISPM-15 fumigated wood crate + <strong>ShockWatch® impact sensor</strong> (100% free replacement guarantee on transit breakage).</p>
+            </article>
+
+            <article class="packaging-card">
+              <div class="pkg-head">
+                <span class="pkg-icon" aria-hidden="true">🧣</span>
+                <div>
+                  <h3>Vạn Phúc Mulberry Silk</h3>
+                  <span class="pkg-tag">Humidity Sensitive · RH &lt; 45%</span>
+                </div>
+              </div>
+              <p>Wrapped in <strong>acid-free archival tissue</strong> inside breathable cotton pouches, sealed with food-grade desiccant sachets and a calibrated moisture-barrier liner maintaining <strong>RH &lt; 45%</strong> across sea &amp; air transit.</p>
+            </article>
+
+            <article class="packaging-card">
+              <div class="pkg-head">
+                <span class="pkg-icon" aria-hidden="true">☕</span>
+                <div>
+                  <h3>Cầu Đất Coffee &amp; Shan Tuyết Tea</h3>
+                  <span class="pkg-tag">Aroma &amp; Thermal Shield · 15–22°C</span>
+                </div>
+              </div>
+              <p>3-ply aluminum barrier pouches with <strong>1-way CO₂ degassing valves</strong>, pure <strong>Nitrogen flush</strong> to lock harvest aromatics, and insulated thermal liners stabilized at <strong>15–22°C</strong>.</p>
+            </article>
+          </div>
+
+          <div class="proof-strip">
+            <div class="proof-strip-title">4-Stage Pre-Shipment Visual Proof (Sent to Buyer Before Dispatch)</div>
+            <div class="proof-steps">
+              <div class="proof-step">
+                <span class="step-num">01</span>
+                <div>
+                  <strong>Kiln / Farm Inspection</strong>
+                  <span>High-res QC photos signed by master artisan</span>
+                </div>
+              </div>
+              <div class="proof-step">
+                <span class="step-num">02</span>
+                <div>
+                  <strong>Foam &amp; ShockWatch® Seal</strong>
+                  <span>Layer-by-layer wrap &amp; active impact tag photo</span>
+                </div>
+              </div>
+              <div class="proof-step">
+                <span class="step-num">03</span>
+                <div>
+                  <strong>Weight &amp; C/O EUR.1</strong>
+                  <span>Scale readout + C/O Form EUR.1 &amp; Phytosanitary</span>
+                </div>
+              </div>
+              <div class="proof-step">
+                <span class="step-num">04</span>
+                <div>
+                  <strong>Airline / Port Handover</strong>
+                  <span>Terminal handover at HAN / SGN / Hai Phong</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Live Shipment & Process Tracker -->
+        <section class="section-block glass-panel-section" aria-label="Live Shipment and Process Tracker">
+          <div class="section-head">
+            <div>
+              <h2>Live Shipment &amp; Export Process Tracker</h2>
+              <p class="section-sub">Track cooperative export lots from artisan kiln QC through ShockWatch® packing, C/O EUR.1 customs, and airline handover</p>
+            </div>
+            <div class="tracker-samples">
+              <span class="sample-label">Sample AWBs:</span>
+              <button type="button" class="filter-btn active" data-track-sample="VO-2026-DE88">VO-2026-DE88 (DE)</button>
+              <button type="button" class="filter-btn" data-track-sample="VO-2026-JP15">VO-2026-JP15 (JP)</button>
+            </div>
+          </div>
+
+          <form id="tracker-form" class="tracker-search-bar">
+            <input id="tracker-input" type="text" value="VO-2026-DE88" placeholder="Enter tracking code (e.g. VO-2026-DE88 or VO-2026-JP15)" aria-label="Tracking code" />
+            <button type="submit" class="btn-primary-action">Track Shipment</button>
+          </form>
+
+          <div id="tracker-result" class="tracker-result"></div>
+        </section>
+
+        <!-- Inspection Appointment Scheduler + Omnichannel Intake & PWA Mobile App -->
+        <section class="section-block ops-split-grid" aria-label="Inspection Appointment Scheduler and Omnichannel Intake">
+          <div class="glass-panel-section scheduler-card">
+            <div class="section-head">
+              <div>
+                <h2>Inspection Appointment Scheduler</h2>
+                <p class="section-sub">Book a live video kiln/farm walkthrough, FOB quote desk call, or custom packaging review</p>
+              </div>
+            </div>
+
+            <form id="scheduler-form" class="scheduler-form">
+              <div class="sched-grid-2">
+                <label class="calc-field">
+                  <span>Preferred Date</span>
+                  <input id="sched-date" type="date" required />
+                </label>
+                <label class="calc-field">
+                  <span>Time Slot (ICT / UTC)</span>
+                  <select id="sched-time" required>
+                    <option value="09:00 ICT (02:00 UTC)">09:00 ICT (02:00 UTC · Asia/AU)</option>
+                    <option value="14:30 ICT (07:30 UTC)" selected>14:30 ICT (07:30 UTC · EU/UK)</option>
+                    <option value="19:30 ICT (12:30 UTC)">19:30 ICT (12:30 UTC · US/CA)</option>
+                  </select>
+                </label>
+              </div>
+
+              <div class="sched-grid-2">
+                <label class="calc-field">
+                  <span>Session Purpose</span>
+                  <select id="sched-purpose" required>
+                    <option value="Live Video Inspection at Kiln/Farm">Live Video Inspection at Kiln/Farm</option>
+                    <option value="FOB Bulk Quote">FOB Bulk Quote &amp; EVFTA Tariff Desk</option>
+                    <option value="Custom Packaging Review">Custom Packaging &amp; ShockWatch® Review</option>
+                  </select>
+                </label>
+                <label class="calc-field">
+                  <span>Intake Channel</span>
+                  <select id="sched-channel" required>
+                    <option value="WhatsApp Business">WhatsApp Business</option>
+                    <option value="Zalo OA">Zalo OA (Vietnam Co-op Sync)</option>
+                    <option value="Google Meet">Google Meet (HD Live Video)</option>
+                    <option value="Email">Email Proforma Desk</option>
+                  </select>
+                </label>
+              </div>
+
+              <div class="sched-actions">
+                <button type="submit" class="btn-primary-action">Save Session Appointment</button>
+                <span class="sched-hint">Saved to current browser session (Zero PII transmitted)</span>
+              </div>
+            </form>
+
+            <div id="scheduler-list" class="scheduler-list"></div>
+          </div>
+
+          <div class="glass-panel-section omnichannel-card">
+            <div class="section-head">
+              <div>
+                <h2>Omnichannel Intake &amp; Mobile App</h2>
+                <p class="section-sub">Seamless artisan-to-buyer coordination across Vietnam &amp; global channels</p>
+              </div>
+              <span class="section-pill celadon">PWA Ready</span>
+            </div>
+
+            <div class="omni-list">
+              <div class="omni-item">
+                <span class="omni-badge zalo">Zalo OA</span>
+                <div>
+                  <strong>Direct Cooperative &amp; Artisan Sync (Vietnam)</strong>
+                  <p>Real-time lot verification, kiln QC photos, and harvest readiness synced directly with Bát Tràng, Vạn Phúc, Cầu Đất &amp; Suối Giàng leaders.</p>
+                </div>
+              </div>
+
+              <div class="omni-item">
+                <span class="omni-badge intl">WhatsApp · Telegram · Email</span>
+                <div>
+                  <strong>International Buyer Export Desk</strong>
+                  <p>24h response for EU, US, Japan, Singapore &amp; UAE importers — proforma invoices, C/O Form EUR.1 drafts, and 4-stage visual proof packs.</p>
+                </div>
+              </div>
+
+              <div class="omni-item pwa-box">
+                <span class="omni-badge pwa">iOS &amp; Android</span>
+                <div>
+                  <strong>Web App PWA Ready Now · Native App Q2/2027</strong>
+                  <p>Install directly to your Home Screen via <strong>iOS Safari</strong> (Share → Add to Home Screen) or <strong>Android Chrome</strong> via <code>manifest.webmanifest</code>. Native iOS &amp; Android apps are on our <strong>Q2/2027 roadmap</strong>.</p>
+                </div>
+              </div>
+            </div>
+          </div>
         </section>
 
         <!-- Cooperative Export Capacity Section -->
@@ -126,7 +507,7 @@
 
         <div class="sidebar-body">
           <div class="assistant-banner">
-            <strong>Open Agentic Web Assistant</strong> — Ask about our 4 Vietnamese heritage &amp; 5-Star OCOP products, direct FOB vs. middleman pricing, export-ready inventory, C/O Form EUR.1 / Organic certifications, or cooperative lead times.
+            <strong>Open Agentic Web Assistant</strong> — Ask about our 4 Vietnamese heritage &amp; 5-Star OCOP products, direct FOB vs. middleman pricing, export-ready inventory, certifications, or itemized landed-cost quotes to 12 countries (Germany EVFTA 0%, US, Japan, Singapore, Dubai, Brazil…).
             <p id="assistant-status" role="status">Connecting Open Agentic Web runtime…</p>
           </div>
 
@@ -156,6 +537,9 @@
         </div>
         <button id="quick-view-close" type="button" class="close-btn" aria-label="Close quick view">✕</button>
       </div>
+      <div class="modal-photo-wrap">
+        <img id="qv-image" src="./assets/prod-battrang.jpg" alt="Vietnamese cooperative heritage product" />
+      </div>
       <h3 id="qv-title" class="modal-title">Product Title</h3>
       <div id="qv-origin" class="modal-origin">Gia Lâm, Hà Nội · Bát Tràng Kiln Collective</div>
 
@@ -173,8 +557,8 @@
 
       <div class="modal-specs">
         <div class="spec-box">
-          <span class="spec-label">Ready Inventory</span>
-          <strong id="qv-inventory">420 sets ready</strong>
+          <span class="spec-label">Ready Inventory &amp; Weight</span>
+          <strong id="qv-inventory">420 sets ready · 2.4 kg/set</strong>
         </div>
         <div class="spec-box">
           <span class="spec-label">Lead Time &amp; MOQ</span>
@@ -193,9 +577,112 @@
       <div class="modal-section-label">Heritage &amp; Export Specifications</div>
       <ul id="qv-highlights" class="modal-list"></ul>
 
+      <div class="modal-care-grid">
+        <div class="care-box">
+          <span class="spec-label">White-Glove Packaging</span>
+          <p id="qv-packaging"></p>
+        </div>
+        <div class="care-box">
+          <span class="spec-label">Preservation &amp; Care Guide</span>
+          <p id="qv-preservation"></p>
+        </div>
+      </div>
+
+      <div class="modal-cta-row">
+        <button id="qv-calc-btn" type="button" class="btn-primary-action">Calculate Global Landed Cost →</button>
+      </div>
+
       <div class="modal-footer-note">
         Read-only cooperative portal ($0 static hosting). Contact the export desk at <strong>+84 24 3874 0950</strong> or connect via <strong>VietOrigin Export OS 3D</strong> to request a formal proforma invoice.
       </div>
+    </div>
+  </div>
+
+  <!-- ENCRYPTED BUYER VAULT MODAL (WEB CRYPTO AES-256-GCM) -->
+  <div id="vault-modal-backdrop" class="modal-backdrop" aria-hidden="true">
+    <div class="modal-sheet vault-sheet" role="dialog" aria-modal="true" aria-labelledby="vault-modal-title">
+      <div class="modal-top">
+        <div class="modal-badges">
+          <span class="product-badge celadon">Web Crypto AES-256-GCM</span>
+          <span class="product-code">Zero PII to AI</span>
+        </div>
+        <button id="vault-modal-close" type="button" class="close-btn" aria-label="Close buyer vault">✕</button>
+      </div>
+
+      <h3 id="vault-modal-title" class="modal-title">Encrypted Buyer Profile Vault</h3>
+      <p class="vault-sub">
+        Sign in with your Email &amp; Passphrase/PIN. Your phone number and shipping address are encrypted locally in your browser using <strong>PBKDF2-SHA256 (120,000 rounds) + AES-256-GCM</strong>. Plaintext PII is never stored in <code>localStorage</code> and never shared with the AI assistant or cross-origin bridge.
+      </p>
+
+      <div id="vault-feedback" class="vault-feedback" role="status" aria-live="polite"></div>
+
+      <!-- STATE A: UNLOCK EXISTING VAULT -->
+      <form id="vault-unlock-form" class="vault-form" hidden>
+        <div class="vault-existing-banner">
+          <span>Encrypted vault detected for <strong id="vault-existing-email"></strong></span>
+          <code id="vault-cipher-preview"></code>
+        </div>
+        <label class="vault-field">
+          <span>Buyer Email</span>
+          <input id="vault-unlock-email" type="email" required autocomplete="email" />
+        </label>
+        <label class="vault-field">
+          <span>Passphrase / PIN</span>
+          <input id="vault-unlock-pass" type="password" required minlength="4" placeholder="Enter passphrase or PIN to decrypt" autocomplete="current-password" />
+        </label>
+        <div class="vault-btn-row">
+          <button type="submit" class="btn-primary-action">Unlock Encrypted Vault</button>
+          <button id="vault-switch-create" type="button" class="btn-secondary-action">Create New / Reset</button>
+        </div>
+      </form>
+
+      <!-- STATE B: CREATE / EDIT ENCRYPTED PROFILE -->
+      <form id="vault-profile-form" class="vault-form">
+        <div id="vault-unlocked-banner" class="vault-unlocked-banner" hidden>
+          <div>
+            <strong>✓ AES-256 Encrypted · Zero PII to AI</strong>
+            <div class="vault-cipher-line" id="vault-live-cipher"></div>
+          </div>
+        </div>
+
+        <div class="vault-grid-2">
+          <label class="vault-field">
+            <span>Buyer Email *</span>
+            <input id="vault-email" type="email" required placeholder="buyer@company.de" autocomplete="email" />
+          </label>
+          <label class="vault-field">
+            <span>Vault Passphrase / PIN *</span>
+            <input id="vault-pass" type="password" required minlength="4" placeholder="Min 4 characters" autocomplete="new-password" />
+          </label>
+        </div>
+
+        <div class="vault-grid-2">
+          <label class="vault-field">
+            <span>Full Name *</span>
+            <input id="vault-fullname" type="text" required placeholder="Anna Weber" autocomplete="name" />
+          </label>
+          <label class="vault-field">
+            <span>Phone Number (Encrypted) *</span>
+            <input id="vault-phone" type="tel" required placeholder="+49 40 5550 1234" autocomplete="tel" />
+          </label>
+        </div>
+
+        <label class="vault-field">
+          <span>Destination Country (Auto-syncs World Map) *</span>
+          <select id="vault-country" required></select>
+        </label>
+
+        <label class="vault-field">
+          <span>Detailed Shipping Address (Encrypted) *</span>
+          <textarea id="vault-address" rows="2" required placeholder="Speicherstadt Warehouse 14, 20457 Hamburg, Germany"></textarea>
+        </label>
+
+        <div class="vault-btn-row">
+          <button type="submit" class="btn-primary-action" id="vault-save-btn">Encrypt &amp; Save Profile (AES-256-GCM)</button>
+          <button id="vault-lock-btn" type="button" class="btn-secondary-action" hidden>Lock Vault</button>
+          <button id="vault-wipe-btn" type="button" class="btn-danger-action" hidden>Wipe Data</button>
+        </div>
+      </form>
     </div>
   </div>
 </body>

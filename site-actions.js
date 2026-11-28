@@ -3,17 +3,19 @@
 // agent-manifest.json loads this module through "actions.module". Only names in
 // "actions.agentTools" become model tools, exposed as website_<name>.
 import { getArtisanCapacity, getCooperativeCatalog } from "./catalog.js";
+import { calculateLandedCost } from "./shipping.js";
 
 class SiteActions {
   static registerActions(actions) {
     actions.register(SiteActions.getCooperativeCatalogAction());
     actions.register(SiteActions.getArtisanCapacityAction());
+    actions.register(SiteActions.calculateLandedCostAction());
   }
 
   static getCooperativeCatalogAction() {
     return {
       name: "get_cooperative_catalog",
-      description: "Read VietCraft & OCOP Cooperative Portal's 4 Vietnamese heritage and 5-Star OCOP export products: Bát Tràng Hand-Carved Celadon Tea Set ($68/set FOB vs $185 middleman, 420 sets ready), Vạn Phúc Natural Mulberry Heritage Silk Scarf ($42/pc FOB vs $118 middleman, 650 pcs ready), Cầu Đất High-Altitude Honey Arabica Coffee ($14.50/kg FOB vs $36 middleman, 3,200 kg ready), and Suối Giàng Ancient Shan Tuyết White Tea ($95/kg FOB vs $240 middleman, 480 kg ready), including direct artisan/farmer income uplift and certifications. Read-only; changes nothing.",
+      description: "Read VietCraft & OCOP Cooperative Portal's 4 Vietnamese heritage and 5-Star OCOP export products: Bát Tràng Hand-Carved Celadon Tea Set ($68/set FOB vs $185 middleman, 2.4 kg/set, 420 sets ready), Vạn Phúc Natural Mulberry Heritage Silk Scarf ($42/pc FOB vs $118 middleman, 0.25 kg/pc, 650 pcs ready), Cầu Đất High-Altitude Honey Arabica Coffee ($14.50/kg FOB vs $36 middleman, 1.0 kg/bag, 3,200 kg ready), and Suối Giàng Ancient Shan Tuyết White Tea ($95/kg FOB vs $240 middleman, 0.5 kg/tin, 480 kg ready), including direct artisan/farmer income uplift and certifications. Read-only; changes nothing.",
       effect: "read",
       inputSchema: {
         type: "object",
@@ -56,6 +58,52 @@ class SiteActions {
 
   static getArtisanCapacity(args = {}) {
     return getArtisanCapacity(args.region);
+  }
+
+  static calculateLandedCostAction() {
+    return {
+      name: "calculate_landed_cost",
+      description: "Calculate itemized international export landed cost from Vietnam to 12 destinations across 5 continents (DE, FR, NL with EVFTA 0% tariff; GB 4%; US 6.5%; CA 5%; JP 0% CPTPP/VJEPA; KR 2% VKFTA; SG 0% ASEAN; AU 0% CPTPP; AE Dubai 5%; BR 12%) for Air Express (4-6 days) or Sea LCL (18-32 days). Returns real airlines & shipping lines (Vietnam Airlines Cargo, DHL Express, Qatar Airways Cargo, FedEx Priority, ANA Cargo, EVA Air Cargo, Singapore Airlines Cargo, Emirates SkyCargo, LATAM Cargo, Maersk, CMA CGM, ONE), White-Glove packaging spec, FOB subtotal, weight, freight, 1.5% CIF insurance, import tariff and trade agreement, C/O & phytosanitary clearance fee, total & unit landed cost, buyer savings vs middleman, and direct payout to Vietnamese artisans/farmers. Read-only; Zero PII.",
+      effect: "read",
+      inputSchema: {
+        type: "object",
+        additionalProperties: false,
+        properties: {
+          sku: {
+            type: "string",
+            enum: ["BT-CELADON-01", "VP-SILK-02", "DL-ARABICA-03", "TN-SHANTUYET-04"],
+            description: "Vietnamese cooperative product SKU.",
+          },
+          countryCode: {
+            type: "string",
+            enum: ["DE", "FR", "NL", "GB", "US", "CA", "JP", "KR", "SG", "AU", "AE", "BR"],
+            description: "Destination ISO country code across 5 continents.",
+          },
+          quantity: {
+            type: "number",
+            minimum: 1,
+            maximum: 100000,
+            description: "Order quantity in product units (optional; defaults to cooperative MOQ).",
+          },
+          shippingMode: {
+            type: "string",
+            enum: ["air", "sea"],
+            description: "Freight mode: 'air' (Air Express 4-6 days) or 'sea' (Sea LCL 18-32 days). Defaults to 'sea'.",
+          },
+        },
+        required: ["sku", "countryCode"],
+      },
+      execute: SiteActions.calculateLandedCost,
+    };
+  }
+
+  static calculateLandedCost(args = {}) {
+    return calculateLandedCost({
+      sku: args.sku,
+      countryCode: args.countryCode,
+      quantity: args.quantity,
+      shippingMode: args.shippingMode,
+    });
   }
 }
 
