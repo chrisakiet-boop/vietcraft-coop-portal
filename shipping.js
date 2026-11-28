@@ -430,16 +430,23 @@ export function calculateLandedCost({
   const totalWeightKg = round2(product.unitWeightKg * qty);
 
   const isAir = mode === "air";
+  const isSampleParcel = totalWeightKg < 20;
   const freightUsd = round2(
     isAir
-      ? country.airBaseUsd + totalWeightKg * country.airPerKgUsd
-      : country.seaBaseUsd + totalWeightKg * country.seaPerKgUsd
+      ? (isSampleParcel
+          ? country.airBaseUsd * 0.28 + totalWeightKg * (country.airPerKgUsd * 1.45)
+          : country.airBaseUsd + totalWeightKg * country.airPerKgUsd)
+      : (isSampleParcel
+          ? country.seaBaseUsd * 0.35 + totalWeightKg * (country.seaPerKgUsd * 1.6)
+          : country.seaBaseUsd + totalWeightKg * country.seaPerKgUsd)
   );
 
   const cifValueUsd = round2(fobSubtotalUsd + freightUsd);
   const insuranceUsd = round2(cifValueUsd * 0.015);
   const customsTariffUsd = round2((cifValueUsd + insuranceUsd) * country.tariffRate);
-  const complianceFeeUsd = country.complianceFeeUsd;
+  const complianceFeeUsd = isSampleParcel
+    ? (isAir ? 8 : 15)
+    : country.complianceFeeUsd;
 
   const totalLandedUsd = round2(
     fobSubtotalUsd + freightUsd + insuranceUsd + customsTariffUsd + complianceFeeUsd
