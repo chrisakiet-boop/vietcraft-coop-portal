@@ -111,11 +111,20 @@ export class PortalApp {
     i18n.onChange(() => {
       renderOptions();
       this.syncMapLabels();
+      this.renderMetrics();
+      this.renderCalculatorOptions();
+      this.renderVaultCountryOptions();
       this.updateTopBarAuthButton();
+      this.syncVaultStateToUi();
       this.renderProducts();
+      this.renderCooperatives();
+      this.renderPrograms();
       this.renderLandedCost();
       this.renderTracker();
       this.renderAppointments();
+      if (this.selectedProductId) {
+        this.openQuickView(this.selectedProductId);
+      }
     });
 
     renderOptions();
@@ -187,12 +196,12 @@ export class PortalApp {
     }
   }
 
-  initCalculator() {
+  renderCalculatorOptions() {
     const continentBar = document.querySelector("#continent-filter-bar");
     if (continentBar) {
       continentBar.innerHTML = CONTINENTS.map((c) => `
         <button type="button" class="filter-btn ${c.id === this.activeContinent ? "active" : ""}" data-continent="${c.id}">
-          ${c.label}
+          ${i18n.t(`cont.${c.id}`)}
         </button>
       `).join("");
 
@@ -203,7 +212,6 @@ export class PortalApp {
           for (const b of continentBtns) {
             b.classList.toggle("active", b === btn);
           }
-          // If current country is not in the chosen continent, select the first country in that continent
           if (this.activeContinent !== "all") {
             const firstInContinent = SHIPPING_COUNTRIES.find((c) => c.continent === this.activeContinent);
             if (firstInContinent && SHIPPING_COUNTRIES.find((c) => c.code === this.calcCountry)?.continent !== this.activeContinent) {
@@ -218,10 +226,35 @@ export class PortalApp {
 
     const skuSelect = document.querySelector("#calc-sku");
     if (skuSelect) {
-      skuSelect.innerHTML = PRODUCTS.map((p) => (
-        `<option value="${p.id}">${p.name} (${p.fobPriceLabel} · ${p.unitWeightKg} kg/${p.fobUnit})</option>`
-      )).join("");
+      skuSelect.innerHTML = PRODUCTS.map((p) => {
+        const unit = i18n.t(`prod.${p.id}.unit`);
+        const name = i18n.t(`prod.${p.id}.name`);
+        return `<option value="${p.id}">${name} ($${p.fobPriceUsd}/${unit} FOB · ${p.unitWeightKg} kg/${unit})</option>`;
+      }).join("");
       skuSelect.value = this.calcSku;
+    }
+
+    const countrySelect = document.querySelector("#calc-country");
+    if (countrySelect) {
+      const dutyWord = i18n.t("calc.duty");
+      const grouped = CONTINENTS.filter((c) => c.id !== "all").map((cont) => {
+        const items = SHIPPING_COUNTRIES.filter((c) => c.continent === cont.id);
+        return `
+          <optgroup label="${i18n.t(`cont.${cont.id}`)}">
+            ${items.map((c) => `<option value="${c.code}">${c.flag} ${i18n.t(`country.${c.code}`)} (${c.code}) · ${Math.round(c.tariffRate * 1000) / 10}% ${dutyWord}</option>`).join("")}
+          </optgroup>
+        `;
+      }).join("");
+      countrySelect.innerHTML = grouped;
+      countrySelect.value = this.calcCountry;
+    }
+  }
+
+  initCalculator() {
+    this.renderCalculatorOptions();
+
+    const skuSelect = document.querySelector("#calc-sku");
+    if (skuSelect) {
       skuSelect.addEventListener("change", () => {
         this.calcSku = skuSelect.value;
         this.renderLandedCost();
@@ -231,16 +264,6 @@ export class PortalApp {
 
     const countrySelect = document.querySelector("#calc-country");
     if (countrySelect) {
-      const grouped = CONTINENTS.filter((c) => c.id !== "all").map((cont) => {
-        const items = SHIPPING_COUNTRIES.filter((c) => c.continent === cont.id);
-        return `
-          <optgroup label="${cont.id}">
-            ${items.map((c) => `<option value="${c.code}">${c.flag} ${c.name} (${c.code}) · ${Math.round(c.tariffRate * 1000) / 10}% duty</option>`).join("")}
-          </optgroup>
-        `;
-      }).join("");
-      countrySelect.innerHTML = grouped;
-      countrySelect.value = this.calcCountry;
       countrySelect.addEventListener("change", () => {
         this.setDestinationCountry(countrySelect.value);
       });
@@ -325,16 +348,22 @@ export class PortalApp {
       return;
     }
 
+    const countryName = i18n.t(`country.${res.countryCode}`);
+    const continentName = i18n.t(`cont.${res.continent}`);
+    const modeLabel = res.shippingMode === "air" ? i18n.t("ledger.modeAir") : i18n.t("ledger.modeSea");
+    const transitLocalized = String(res.transitDays).replace(/\bdays?\b/i, i18n.t("ledger.days"));
+    const unitLabel = i18n.t(`prod.${res.sku}.unit`);
+
     if (badge) {
-      badge.textContent = `Vietnam → ${res.countryFlag} ${res.countryName} · ${res.tariffRatePct === 0 ? "0% Duty FTA" : `${res.tariffRatePct}% Tariff`}`;
+      badge.textContent = `${i18n.t("map.vietnam")} → ${res.countryFlag} ${countryName} · ${res.tariffRatePct === 0 ? i18n.t("ledger.zeroDutyBadge") : `${res.tariffRatePct}% ${i18n.t("ledger.tariffWord")}`}`;
     }
 
     panel.innerHTML = `
       <div class="ledger-header">
         <div class="ledger-route">
-          <span class="ledger-route-title">${res.countryFlag} ${res.countryName} (${res.continent}) · ${res.shippingModeLabel} (${res.transitDays})</span>
-          <span class="ledger-route-sub">${res.departurePort} → ${res.destinationHub} · Total Weight: <strong>${res.totalWeightKg.toLocaleString("en-US")} kg</strong></span>
-          <span class="ledger-carriers">${res.shippingMode === "air" ? "✈ Partner Airlines:" : "🚢 Ocean Carriers:"} <strong>${res.carriers}</strong></span>
+          <span class="ledger-route-title">${res.countryFlag} ${countryName} (${continentName}) · ${modeLabel} (${transitLocalized})</span>
+          <span class="ledger-route-sub">${res.departurePort} → ${res.destinationHub} · ${i18n.t("ledger.totalWeight")} <strong>${res.totalWeightKg.toLocaleString("en-US")} kg</strong></span>
+          <span class="ledger-carriers">${res.shippingMode === "air" ? i18n.t("ledger.airCarriers") : i18n.t("ledger.oceanCarriers")} <strong>${res.carriers}</strong></span>
         </div>
         <span class="agreement-pill ${res.tariffRatePct === 0 ? "zero-duty" : ""}">${res.tradeAgreement}</span>
       </div>
@@ -342,11 +371,11 @@ export class PortalApp {
       <div class="ledger-grid">
         <div class="ledger-breakdown">
           <div class="ledger-row">
-            <span>${i18n.t("ledger.fob")} (${res.quantity.toLocaleString("en-US")} × ${formatUsd(res.unitFobUsd)}/${res.fobUnit})</span>
+            <span>${i18n.t("ledger.fob")} (${res.quantity.toLocaleString("en-US")} × ${formatUsd(res.unitFobUsd)}/${unitLabel})</span>
             <strong>${formatUsd(res.fobSubtotalUsd)}</strong>
           </div>
           <div class="ledger-row">
-            <span>${res.shippingModeLabel} · ${i18n.t("ledger.freight")} (${res.totalWeightKg} kg)</span>
+            <span>${modeLabel} · ${i18n.t("ledger.freight")} (${res.totalWeightKg} kg)</span>
             <strong>${formatUsd(res.freightUsd)}</strong>
           </div>
           <div class="ledger-row">
@@ -355,7 +384,7 @@ export class PortalApp {
           </div>
           <div class="ledger-row ${res.tariffRatePct === 0 ? "highlight-zero" : ""}">
             <span>${i18n.t("ledger.tariff")} (${res.tariffRatePct}% · ${res.tradeAgreement})</span>
-            <strong>${res.tariffRatePct === 0 ? "$0.00 (0% FTA)" : formatUsd(res.customsTariffUsd)}</strong>
+            <strong>${res.tariffRatePct === 0 ? `$0.00 (${i18n.t("ledger.zeroFta")})` : formatUsd(res.customsTariffUsd)}</strong>
           </div>
           <div class="ledger-row">
             <span>${i18n.t("ledger.compliance")} (${res.complianceLabel})</span>
@@ -364,7 +393,7 @@ export class PortalApp {
           <div class="ledger-total-row">
             <div>
               <span class="total-label">${i18n.t("ledger.total")} (${res.countryCode})</span>
-              <span class="unit-sub">${i18n.t("ledger.unitLanded")}: <strong>${formatUsd(res.unitLandedUsd)} / ${res.fobUnit}</strong></span>
+              <span class="unit-sub">${i18n.t("ledger.unitLanded")}: <strong>${formatUsd(res.unitLandedUsd)} / ${unitLabel}</strong></span>
             </div>
             <strong class="total-figure">${formatUsd(res.totalLandedUsd)}</strong>
           </div>
@@ -378,13 +407,13 @@ export class PortalApp {
               <span class="savings-pill">-${res.buyerSavingsPct}%</span>
             </div>
             <div class="stat-v celadon">${i18n.t("ledger.save")} ${formatUsd(res.buyerSavingsUsd)}</div>
-            <span class="stat-note">Transparent direct-to-cooperative export pricing</span>
+            <span class="stat-note">${i18n.t("ledger.savingsNote")}</span>
           </div>
 
           <div class="impact-stat-card artisan">
             <span class="stat-k">${i18n.t("ledger.directArtisan")}</span>
             <div class="stat-v gold">${formatUsd(res.directToArtisanUsd)}</div>
-            <span class="stat-note">Verified farmgate &amp; kiln payout retained in Vietnam</span>
+            <span class="stat-note">${i18n.t("ledger.artisanNote")}</span>
           </div>
         </div>
       </div>
@@ -394,6 +423,16 @@ export class PortalApp {
   /* =========================================================
      ENCRYPTED BUYER PROFILE VAULT (WEB CRYPTO AES-256-GCM)
      ========================================================= */
+  renderVaultCountryOptions() {
+    const vaultCountry = document.querySelector("#vault-country");
+    if (!vaultCountry) return;
+    const prev = vaultCountry.value || this.calcCountry;
+    vaultCountry.innerHTML = SHIPPING_COUNTRIES.map((c) => (
+      `<option value="${c.code}">${c.flag} ${i18n.t(`country.${c.code}`)} (${i18n.t(`cont.${c.continent}`)})</option>`
+    )).join("");
+    vaultCountry.value = prev;
+  }
+
   initVaultUi() {
     const authBtn = document.querySelector("#buyer-auth-btn");
     const backdrop = document.querySelector("#vault-modal-backdrop");
@@ -403,14 +442,8 @@ export class PortalApp {
     const switchCreateBtn = document.querySelector("#vault-switch-create");
     const lockBtn = document.querySelector("#vault-lock-btn");
     const wipeBtn = document.querySelector("#vault-wipe-btn");
-    const vaultCountry = document.querySelector("#vault-country");
 
-    if (vaultCountry) {
-      vaultCountry.innerHTML = SHIPPING_COUNTRIES.map((c) => (
-        `<option value="${c.code}">${c.flag} ${c.name} (${c.continent})</option>`
-      )).join("");
-      vaultCountry.value = this.calcCountry;
-    }
+    this.renderVaultCountryOptions();
 
     if (authBtn) {
       authBtn.addEventListener("click", () => this.openVaultModal());
@@ -437,13 +470,13 @@ export class PortalApp {
         const pass = document.querySelector("#vault-unlock-pass")?.value || "";
         try {
           const result = await this.vault.unlock({ email, passphrase: pass });
-          this.setVaultFeedback("Vault decrypted locally via AES-256-GCM. Destination synced to World Map.", "success");
+          this.setVaultFeedback(i18n.t("vault.fbUnlocked"), "success");
           this.syncVaultStateToUi();
           if (result.profile && result.profile.countryCode) {
             this.setDestinationCountry(result.profile.countryCode);
           }
         } catch (err) {
-          this.setVaultFeedback(err.message || "Could not unlock vault.", "error");
+          this.setVaultFeedback(err.message || i18n.t("vault.fbUnlockErr"), "error");
         }
       });
     }
@@ -467,11 +500,11 @@ export class PortalApp {
             countryCode,
             address,
           });
-          this.setVaultFeedback("Profile encrypted with AES-256-GCM and stored locally (Zero plaintext PII in localStorage, Zero PII to AI).", "success");
+          this.setVaultFeedback(i18n.t("vault.fbSaved"), "success");
           this.syncVaultStateToUi();
           this.setDestinationCountry(countryCode);
         } catch (err) {
-          this.setVaultFeedback(err.message || "Encryption failed.", "error");
+          this.setVaultFeedback(err.message || i18n.t("vault.fbSaveErr"), "error");
         }
       });
     }
@@ -479,7 +512,7 @@ export class PortalApp {
     if (lockBtn) {
       lockBtn.addEventListener("click", () => {
         this.vault.lock();
-        this.setVaultFeedback("Vault locked. Decrypted phone & address cleared from memory.", "info");
+        this.setVaultFeedback(i18n.t("vault.fbLocked"), "info");
         this.syncVaultStateToUi();
       });
     }
@@ -487,7 +520,7 @@ export class PortalApp {
     if (wipeBtn) {
       wipeBtn.addEventListener("click", () => {
         this.vault.wipe();
-        this.setVaultFeedback("All encrypted vault data wiped from this browser.", "info");
+        this.setVaultFeedback(i18n.t("vault.fbWiped"), "info");
         this.syncVaultStateToUi();
       });
     }
@@ -562,7 +595,7 @@ export class PortalApp {
       if (unlockedBanner) unlockedBanner.hidden = false;
       if (lockBtn) lockBtn.hidden = false;
       if (wipeBtn) wipeBtn.hidden = false;
-      if (saveBtn) saveBtn.textContent = "Update & Re-Encrypt (AES-256-GCM)";
+      if (saveBtn) saveBtn.textContent = i18n.t("vault.updateBtn");
 
       const cipherEl = document.querySelector("#vault-live-cipher");
       if (cipherEl) cipherEl.textContent = `Ciphertext: ${this.vault.getCiphertextPreview()}`;
@@ -590,7 +623,7 @@ export class PortalApp {
       if (unlockPassInput) unlockPassInput.value = "";
     } else {
       this.showVaultCreateMode(true);
-      if (saveBtn) saveBtn.textContent = "Encrypt & Save Profile (AES-256-GCM)";
+      if (saveBtn) saveBtn.textContent = i18n.t("vault.saveBtn");
     }
   }
 
@@ -601,11 +634,11 @@ export class PortalApp {
 
     if (this.vault.isUnlocked()) {
       authBtn.classList.add("signed-in");
-      labelEl.innerHTML = `<span class="auth-email">${this.vault.sessionEmail}</span><span class="auth-aes-badge">AES-256 Encrypted · Zero PII to AI</span>`;
+      labelEl.innerHTML = `<span class="auth-email">${this.vault.sessionEmail}</span><span class="auth-aes-badge">${i18n.t("auth.aesBadge")}</span>`;
     } else if (this.vault.hasStoredVault()) {
       const env = this.vault.getStoredEnvelope();
       authBtn.classList.remove("signed-in");
-      labelEl.textContent = `Unlock Vault (${env.email})`;
+      labelEl.textContent = `${i18n.t("auth.unlockVault")} (${env.email})`;
     } else {
       authBtn.classList.remove("signed-in");
       labelEl.textContent = i18n.t("auth.signIn");
@@ -620,16 +653,16 @@ export class PortalApp {
     const householdsEl = document.querySelector("#coop-households-pill");
 
     if (productsEl) {
-      productsEl.textContent = `${PRODUCTS.length} heritage SKUs`;
+      productsEl.textContent = `${PRODUCTS.length} ${i18n.t("hud.skusUnit")}`;
     }
     if (lotsEl) {
-      lotsEl.textContent = `${capacity.total_ready_export_lots} lots ready`;
+      lotsEl.textContent = `${capacity.total_ready_export_lots} ${i18n.t("hud.lotsReady")}`;
     }
     if (costEl) {
-      costEl.textContent = `$${PORTAL_INFO.serverCostUsd}/mo static`;
+      costEl.textContent = `$${PORTAL_INFO.serverCostUsd}${i18n.t("hud.perMoStatic")}`;
     }
     if (householdsEl) {
-      householdsEl.textContent = `${capacity.total_member_households} artisan & farmer households`;
+      householdsEl.textContent = `${capacity.total_member_households} ${i18n.t("coop.householdsPill")}`;
     }
   }
 
@@ -640,41 +673,49 @@ export class PortalApp {
     const result = getCooperativeCatalog(this.activeCategory);
     const items = result.ok ? result.products : [];
 
-    grid.innerHTML = items.map((product) => `
+    grid.innerHTML = items.map((product) => {
+      const name = i18n.t(`prod.${product.id}.name`);
+      const badge = i18n.t(`prod.${product.id}.badge`);
+      const origin = i18n.t(`prod.${product.id}.origin`);
+      const unit = i18n.t(`prod.${product.id}.unit`);
+      const inventory = i18n.t(`prod.${product.id}.inventory`);
+      const keySpec = i18n.t(`prod.${product.id}.keySpec`);
+      const uplift = i18n.t(`prod.${product.id}.uplift`);
+      return `
       <article class="product-card" data-product-id="${product.id}">
         <div class="product-media">
-          <img src="${product.imageUrl}" alt="${product.name}" loading="lazy" />
+          <img src="${product.imageUrl}" alt="${name}" loading="lazy" />
           <div class="product-media-badges">
             <span class="product-code">${product.id}</span>
-            <span class="product-badge ${product.accentTone}">${product.badge}</span>
+            <span class="product-badge ${product.accentTone}">${badge}</span>
           </div>
-          <span class="weight-pill">${product.unitWeightKg} kg/${product.fobUnit}</span>
+          <span class="weight-pill">${product.unitWeightKg} kg/${unit}</span>
         </div>
 
         <div class="product-body">
-          <h3 class="product-name">${product.name}</h3>
-          <div class="product-origin">${product.origin}</div>
+          <h3 class="product-name">${name}</h3>
+          <div class="product-origin">${origin}</div>
 
           <div class="price-compare-box">
             <div class="fob-col">
               <span class="price-caption">${i18n.t("card.directFob")}</span>
-              <span class="price-fob">${product.fobPriceLabel}</span>
+              <span class="price-fob">$${product.fobPriceUsd}/${unit} FOB</span>
             </div>
             <div class="mid-col">
               <span class="price-caption">${i18n.t("card.middleman")}</span>
-              <span class="strike-price">${product.middlemanPriceLabel}</span>
+              <span class="strike-price">$${product.middlemanPriceUsd}/${unit}</span>
               <span class="savings-pill">-${product.buyerSavingsPct}%</span>
             </div>
           </div>
 
           <div class="product-meta-row">
-            <span class="meta-chip">${product.inventoryLabel}</span>
-            <span class="meta-chip">${product.keySpec}</span>
+            <span class="meta-chip">${inventory}</span>
+            <span class="meta-chip">${keySpec}</span>
           </div>
 
           <div class="product-impact">
             <span class="impact-label">${i18n.t("card.impact")}</span>
-            <span>${product.artisanIncomeUplift}</span>
+            <span>${uplift}</span>
           </div>
 
           <div class="product-actions">
@@ -683,7 +724,8 @@ export class PortalApp {
           </div>
         </div>
       </article>
-    `).join("");
+    `;
+    }).join("");
 
     const inspectButtons = grid.querySelectorAll("[data-inspect]");
     for (const btn of inspectButtons) {
@@ -708,18 +750,18 @@ export class PortalApp {
       <article class="coop-card">
         <div class="coop-header">
           <div>
-            <h3 class="coop-title">${coop.name}</h3>
-            <p class="coop-location">${coop.location} · ${coop.craftSpecialty}</p>
+            <h3 class="coop-title">${i18n.t(`coop.${coop.cooperativeId}.name`)}</h3>
+            <p class="coop-location">${coop.location} · ${i18n.t(`coop.${coop.cooperativeId}.specialty`)}</p>
           </div>
-          <span class="lot-pill">${coop.readyExportLots} lots ready</span>
+          <span class="lot-pill">${coop.readyExportLots} ${i18n.t("coop.lotsReady")}</span>
         </div>
-        <div class="coop-stock">${coop.readyStockSummary}</div>
+        <div class="coop-stock">${i18n.t(`coop.${coop.cooperativeId}.stock`)}</div>
         <div class="cert-list">
           ${coop.certifications.map((cert) => `<span class="cert-chip">${cert}</span>`).join("")}
         </div>
         <div class="coop-footer">
-          <span>Lead time: ${coop.leadTime}</span>
-          <span>${coop.memberHouseholds} households</span>
+          <span>${i18n.t("coop.leadTime")}: ${i18n.t(`prod.${coop.primaryProductId}.leadTime`)}</span>
+          <span>${coop.memberHouseholds} ${i18n.t("coop.households")}</span>
         </div>
       </article>
     `).join("");
@@ -729,19 +771,22 @@ export class PortalApp {
     const container = document.querySelector("#programs-list");
     if (!container) return;
 
-    container.innerHTML = EXPORT_PROGRAMS.map((prog) => `
+    container.innerHTML = EXPORT_PROGRAMS.map((prog, idx) => {
+      const pIdx = idx === 0 ? "p1" : "p2";
+      return `
       <div class="program-row">
         <div class="program-main">
           <div class="program-top">
             <span class="program-id">${prog.id}</span>
-            <span class="program-status">${prog.status === "export_ready" ? "Export Ready" : "Live Bridge"}</span>
+            <span class="program-status">${prog.status === "export_ready" ? i18n.t("sync.statusReady") : i18n.t("sync.statusLive")}</span>
           </div>
-          <div class="program-title">${prog.title}</div>
-          <div class="program-desc">${prog.summary}</div>
+          <div class="program-title">${i18n.t(`sync.${pIdx}Title`)}</div>
+          <div class="program-desc">${i18n.t(`sync.${pIdx}Desc`)}</div>
         </div>
-        <div class="program-impact">${prog.impactNote}</div>
+        <div class="program-impact">${i18n.t(`sync.${pIdx}Impact`)}</div>
       </div>
-    `).join("");
+    `;
+    }).join("");
   }
 
   openQuickView(productId) {
@@ -750,36 +795,47 @@ export class PortalApp {
     if (!product || !backdrop) return;
 
     this.selectedProductId = productId;
+    const name = i18n.t(`prod.${product.id}.name`);
+    const badge = i18n.t(`prod.${product.id}.badge`);
+    const origin = i18n.t(`prod.${product.id}.origin`);
+    const coopName = i18n.t(`coop.${product.cooperativeId}.name`);
+    const unit = i18n.t(`prod.${product.id}.unit`);
+
     document.querySelector("#qv-code").textContent = product.id;
 
     const imgEl = document.querySelector("#qv-image");
     if (imgEl) {
       imgEl.src = product.imageUrl;
-      imgEl.alt = product.name;
+      imgEl.alt = name;
     }
 
     const badgeEl = document.querySelector("#qv-badge");
-    badgeEl.textContent = product.badge;
+    badgeEl.textContent = badge;
     badgeEl.className = `product-badge ${product.accentTone}`;
 
-    document.querySelector("#qv-title").textContent = product.name;
-    document.querySelector("#qv-origin").textContent = `${product.origin} · ${product.cooperativeName}`;
-    document.querySelector("#qv-fob").textContent = product.fobPriceLabel;
-    document.querySelector("#qv-middleman").textContent = product.middlemanPriceLabel;
-    document.querySelector("#qv-savings").textContent = `-${product.buyerSavingsPct}% buyer cost`;
-    document.querySelector("#qv-inventory").textContent = `${product.inventoryLabel} · ${product.unitWeightKg} kg/${product.fobUnit}`;
-    document.querySelector("#qv-leadtime").textContent = `${product.leadTime} · MOQ ${product.moq}`;
-    document.querySelector("#qv-impact").textContent = product.artisanIncomeUplift;
+    document.querySelector("#qv-title").textContent = name;
+    document.querySelector("#qv-origin").textContent = `${origin} · ${coopName}`;
+    document.querySelector("#qv-fob").textContent = `$${product.fobPriceUsd}/${unit} FOB`;
+    document.querySelector("#qv-middleman").textContent = `$${product.middlemanPriceUsd}/${unit}`;
+    document.querySelector("#qv-savings").textContent = `-${product.buyerSavingsPct}% ${i18n.t("qv.buyerCost")}`;
+    document.querySelector("#qv-inventory").textContent = `${i18n.t(`prod.${product.id}.inventory`)} · ${product.unitWeightKg} kg/${unit}`;
+    document.querySelector("#qv-leadtime").textContent = `${i18n.t(`prod.${product.id}.leadTime`)} · MOQ ${i18n.t(`prod.${product.id}.moq`)}`;
+    document.querySelector("#qv-impact").textContent = i18n.t(`prod.${product.id}.uplift`);
     document.querySelector("#qv-certs").innerHTML = product.certifications
       .map((cert) => `<span class="cert-chip">${cert}</span>`)
       .join("");
-    document.querySelector("#qv-highlights").innerHTML = product.highlights
+    const highlights = [
+      i18n.t(`prod.${product.id}.h1`),
+      i18n.t(`prod.${product.id}.h2`),
+      i18n.t(`prod.${product.id}.h3`),
+    ];
+    document.querySelector("#qv-highlights").innerHTML = highlights
       .map((item) => `<li>${item}</li>`)
       .join("");
     const pkgEl = document.querySelector("#qv-packaging");
     const presEl = document.querySelector("#qv-preservation");
-    if (pkgEl) pkgEl.textContent = product.packagingSpec || "";
-    if (presEl) presEl.textContent = product.preservationGuide || "";
+    if (pkgEl) pkgEl.textContent = i18n.t(`prod.${product.id}.packaging`);
+    if (presEl) presEl.textContent = i18n.t(`prod.${product.id}.preservation`);
 
     backdrop.classList.add("open");
     backdrop.setAttribute("aria-hidden", "false");
@@ -826,27 +882,28 @@ export class PortalApp {
     if (!shipment) {
       container.innerHTML = `
         <div class="tracker-empty">
-          No active export lot found for <code>${this.activeTrackingCode || "(empty)"}</code>. Try sample AWB <strong>VO-2026-DE88</strong> (Bát Tràng → Germany) or <strong>VO-2026-JP15</strong> (Cầu Đất Coffee → Japan).
+          ${i18n.t("tracker.notFound")} <code>${this.activeTrackingCode || "(empty)"}</code>. ${i18n.t("tracker.trySample")}
         </div>
       `;
       return;
     }
 
     const stages = i18n.getShipmentStages();
+    const shipKey = shipment.trackingCode === "VO-2026-DE88" ? "DE88" : "JP15";
 
     container.innerHTML = `
       <div class="tracker-meta-head">
         <div>
           <div class="tracker-code-row">
             <span class="product-code">${shipment.trackingCode}</span>
-            <span class="agreement-pill zero-duty">${shipment.tradeDoc}</span>
+            <span class="agreement-pill zero-duty">${i18n.t(`ship.${shipKey}.doc`)}</span>
           </div>
-          <div class="tracker-title">${shipment.productName}</div>
-          <div class="tracker-sub">${shipment.origin} → <strong>${shipment.destination}</strong> · ${i18n.t("tracker.carrier")} <strong>${shipment.carrier}</strong></div>
+          <div class="tracker-title">${i18n.t(`ship.${shipKey}.product`)}</div>
+          <div class="tracker-sub">${shipment.origin} → <strong>${i18n.t(`ship.${shipKey}.dest`)}</strong> · ${i18n.t("tracker.carrier")} <strong>${shipment.carrier}</strong></div>
         </div>
         <div class="tracker-eta-box">
-          <strong>${shipment.eta}</strong>
-          <span>${shipment.visualProofCount}</span>
+          <strong>${i18n.t(`ship.${shipKey}.eta`)}</strong>
+          <span>${i18n.t("tracker.proofVerified")}</span>
         </div>
       </div>
 
@@ -866,7 +923,7 @@ export class PortalApp {
       </div>
 
       <div class="tracker-status-line">
-        <strong>${i18n.t("tracker.latest")}</strong> ${shipment.lastUpdate}
+        <strong>${i18n.t("tracker.latest")}</strong> ${i18n.t(`ship.${shipKey}.update`)}
       </div>
     `;
   }
@@ -926,14 +983,15 @@ export class PortalApp {
       list.innerHTML = `<div class="sched-empty">${i18n.t("sched.empty")}</div>`;
       return;
     }
+    const resolveLabel = (val) => (String(val).startsWith("sched.") ? i18n.t(val) : val);
     list.innerHTML = this.appointments.map((apt) => `
       <div class="sched-item">
         <div class="sched-item-top">
           <span class="product-code">${apt.id}</span>
-          <span class="agreement-pill zero-duty">${apt.channel}</span>
+          <span class="agreement-pill zero-duty">${resolveLabel(apt.channel)}</span>
         </div>
-        <div class="sched-item-title">${apt.purpose}</div>
-        <div class="sched-item-meta">${apt.date} · ${apt.time} (Booked at ${apt.createdAt})</div>
+        <div class="sched-item-title">${resolveLabel(apt.purpose)}</div>
+        <div class="sched-item-meta">${apt.date} · ${resolveLabel(apt.time)} (${i18n.t("sched.bookedAt")} ${apt.createdAt})</div>
       </div>
     `).join("");
   }

@@ -2,11 +2,22 @@
 // If the visitor has not added an API key yet (or if the runtime fails to boot),
 // the FOB product catalog, cooperative capacity board, and quick-view UI continue working independently.
 
+import { i18n } from "./i18n.js";
+
 export class AssistantMount {
   static GREETING = "Welcome to VietCraft & OCOP Cooperative Portal. I can look up direct FOB export quotes, middleman price comparisons, ready inventory, certifications (C/O Form EUR.1, OCOP 5-Star, Organic), and itemized global landed costs (Air Express & Sea LCL, EVFTA 0% / CPTPP / MFN tariffs) to 12 countries across 5 continents for our 4 Vietnamese cooperatives.";
+  static statusKey = "ai.statusConnecting";
+
+  static renderStatus() {
+    const status = document.querySelector("#assistant-status");
+    if (status) {
+      status.textContent = i18n.t(AssistantMount.statusKey);
+    }
+  }
 
   static async start() {
-    const status = document.querySelector("#assistant-status");
+    i18n.onChange(() => AssistantMount.renderStatus());
+    AssistantMount.renderStatus();
     const siteBase = new URL("./", import.meta.url).href;
     try {
       const { boot } = await import("./runtime/index.js");
@@ -20,20 +31,16 @@ export class AssistantMount {
 
       const needsKey = !booted.engine.mockLLM
         && (!booted.engine.byokKey || booted.engine.byokKey === "demo");
-      if (status) {
-        status.textContent = needsKey
-          ? "BYOK ready — add an AI provider key in AI model settings below to chat. The FOB catalog & cooperative capacity board work without a key."
-          : "VietCraft Concierge connected (read-only Open Agentic Web MVP 0.3).";
-      }
+      AssistantMount.statusKey = needsKey ? "ai.statusNeedsKey" : "ai.statusConnected";
+      AssistantMount.renderStatus();
       if (!needsKey) {
         AssistantMount.greet();
       }
       AssistantMount.installByokHelper();
       return booted.engine;
     } catch (error) {
-      if (status) {
-        status.textContent = "Assistant could not load. You can still browse all 4 Vietnamese heritage & OCOP products and cooperative capacities directly.";
-      }
+      AssistantMount.statusKey = "ai.statusError";
+      AssistantMount.renderStatus();
       console.error("Assistant startup failed", error);
       return null;
     }
