@@ -17,6 +17,7 @@
   <link rel="stylesheet" href="styles.css" />
   <script type="module" src="app.js"></script>
   <script type="module" src="site.js"></script>
+  <script type="module" src="drawers.js"></script>
 </head>
 <body>
   <div class="app-shell">
@@ -189,8 +190,33 @@
           <div id="landed-cost-panel" class="landed-cost-panel"></div>
         </section>
 
+        <!-- VISUAL BENTO LAYERS: click a tile to open its full detail drawer -->
+        <section class="bento-drawer-grid" aria-label="Export operations">
+          <button type="button" class="bento-tile" data-open-drawer="packaging" style="--tile-img:url('./assets/prod-battrang.jpg')">
+            <span class="bento-pill" data-i18n="pkg.pill">ShockWatch® · 100% Breakage Guarantee</span>
+            <span class="bento-title" data-i18n="pkg.title">White-Glove Packaging, Preservation &amp; Visual Proof Standard</span>
+            <span class="bento-arrow" aria-hidden="true">↗</span>
+          </button>
+          <button type="button" class="bento-tile bento-tile--route" data-open-drawer="tracker">
+            <svg class="bento-route" viewBox="0 0 300 120" aria-hidden="true"><path d="M20 95 C 90 10, 210 10, 280 70" fill="none" stroke="rgba(255,255,255,.75)" stroke-width="2.4" stroke-dasharray="6 6"/><circle cx="20" cy="95" r="6" fill="#FFCD00"/><circle cx="280" cy="70" r="6" fill="#fff"/></svg>
+            <span class="bento-pill">VO-2026-DE88 · HAN → FRA</span>
+            <span class="bento-title" data-i18n="tracker.title">Live Shipment &amp; Export Process Tracker</span>
+            <span class="bento-arrow" aria-hidden="true">↗</span>
+          </button>
+          <button type="button" class="bento-tile" data-open-drawer="coops" style="--tile-img:url('./assets/prod-vanphuc.jpg')">
+            <span class="bento-pill">4 Co-ops · 279 households · 80 lots</span>
+            <span class="bento-title" data-i18n="coop.title">Vietnamese Cooperative Export Capacity</span>
+            <span class="bento-arrow" aria-hidden="true">↗</span>
+          </button>
+          <button type="button" class="bento-tile" data-open-drawer="schedule" style="--tile-img:url('./assets/prod-shantuyet.jpg')">
+            <span class="bento-pill">Meet · WhatsApp · Zalo OA · iOS / Android</span>
+            <span class="bento-title" data-i18n="sched.title">Inspection Appointment Scheduler</span>
+            <span class="bento-arrow" aria-hidden="true">↗</span>
+          </button>
+        </section>
+
         <!-- White-Glove Packaging, Preservation & Visual Proof Standard -->
-        <section class="section-block glass-panel-section" aria-label="White-Glove Packaging, Preservation and Visual Proof Standard">
+        <section class="section-block glass-panel-section drawer-panel" data-drawer="packaging" aria-label="White-Glove Packaging, Preservation and Visual Proof Standard">
           <div class="section-head">
             <div>
               <h2 data-i18n="pkg.title">White-Glove Packaging, Preservation &amp; Visual Proof Standard</h2>
@@ -270,7 +296,7 @@
         </section>
 
         <!-- Live Shipment & Process Tracker -->
-        <section class="section-block glass-panel-section" aria-label="Live Shipment and Process Tracker">
+        <section class="section-block glass-panel-section drawer-panel" data-drawer="tracker" aria-label="Live Shipment and Process Tracker">
           <div class="section-head">
             <div>
               <h2 data-i18n="tracker.title">Live Shipment &amp; Export Process Tracker</h2>
@@ -292,7 +318,7 @@
         </section>
 
         <!-- Inspection Appointment Scheduler + Omnichannel Intake & PWA Mobile App -->
-        <section class="section-block ops-split-grid" aria-label="Inspection Appointment Scheduler and Omnichannel Intake">
+        <section class="section-block ops-split-grid drawer-panel" data-drawer="schedule" aria-label="Inspection Appointment Scheduler and Omnichannel Intake">
           <div class="glass-panel-section scheduler-card">
             <div class="section-head">
               <div>
@@ -384,7 +410,7 @@
         </section>
 
         <!-- Cooperative Export Capacity Section -->
-        <section class="section-block">
+        <section class="section-block drawer-panel" data-drawer="coops">
           <div class="section-head">
             <div>
               <h2 data-i18n="coop.title">Vietnamese Cooperative Export Capacity</h2>
@@ -396,7 +422,7 @@
         </section>
 
         <!-- Cross-Site Export Program Sync -->
-        <section class="section-block">
+        <section class="section-block drawer-panel" data-drawer="coops">
           <div class="section-head">
             <div>
               <h2 data-i18n="sync.title">Cross-Origin Export Corridor Sync</h2>
@@ -472,6 +498,10 @@
           </div>
         </div>
       </aside>
+      <dialog id="feature-drawer" class="apple-drawer" aria-label="Details">
+        <button type="button" class="drawer-close" aria-label="Close">✕</button>
+        <div class="drawer-body" id="feature-drawer-body"></div>
+      </dialog>
     </main>
   </div>
 

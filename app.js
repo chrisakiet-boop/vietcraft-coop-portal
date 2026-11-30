@@ -682,40 +682,22 @@ export class PortalApp {
       const keySpec = i18n.t(`prod.${product.id}.keySpec`);
       const uplift = i18n.t(`prod.${product.id}.uplift`);
       return `
-      <article class="product-card" data-product-id="${product.id}">
-        <div class="product-media">
+      <article class="product-card product-card--clean" data-product-id="${product.id}">
+        <div class="product-media" data-inspect="${product.id}" role="button" tabindex="0" aria-label="${name}">
           <img src="${product.imageUrl}" alt="${name}" loading="lazy" />
           <div class="product-media-badges">
-            <span class="product-code">${product.id}</span>
             <span class="product-badge ${product.accentTone}">${badge}</span>
           </div>
-          <span class="weight-pill">${product.unitWeightKg} kg/${unit}</span>
         </div>
 
         <div class="product-body">
           <h3 class="product-name">${name}</h3>
           <div class="product-origin">${origin}</div>
 
-          <div class="price-compare-box">
-            <div class="fob-col">
-              <span class="price-caption">${i18n.t("card.directFob")}</span>
-              <span class="price-fob">$${product.fobPriceUsd}/${unit} FOB</span>
-            </div>
-            <div class="mid-col">
-              <span class="price-caption">${i18n.t("card.middleman")}</span>
-              <span class="strike-price">$${product.middlemanPriceUsd}/${unit}</span>
-              <span class="savings-pill">-${product.buyerSavingsPct}%</span>
-            </div>
-          </div>
-
-          <div class="product-meta-row">
-            <span class="meta-chip">${inventory}</span>
-            <span class="meta-chip">${keySpec}</span>
-          </div>
-
-          <div class="product-impact">
-            <span class="impact-label">${i18n.t("card.impact")}</span>
-            <span>${uplift}</span>
+          <div class="clean-price-row" title="${inventory} · ${keySpec} · ${uplift}">
+            <span class="price-fob">$${product.fobPriceUsd}<small>/${unit} FOB</small></span>
+            <span class="strike-price">$${product.middlemanPriceUsd}</span>
+            <span class="savings-pill">-${product.buyerSavingsPct}%</span>
           </div>
 
           <div class="product-actions">

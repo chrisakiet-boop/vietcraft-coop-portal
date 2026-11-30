@@ -2849,3 +2849,205 @@ html[dir="rtl"] .tracker-stepper {
     grid-template-columns: 1fr;
   }
 }
+
+
+/* ===== VISUAL-FIRST CLEAN PRODUCT CARDS ===== */
+.product-card--clean .product-media {
+  height: 240px;
+  cursor: zoom-in;
+}
+.product-card--clean .product-media::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0 0;
+  height: 40%;
+  background: linear-gradient(to top, rgba(0, 0, 0, 0.18), transparent);
+  pointer-events: none;
+}
+.product-card--clean .product-body {
+  gap: 6px;
+}
+.clean-price-row {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  margin: 6px 0 4px;
+}
+.clean-price-row .price-fob {
+  font-size: 24px;
+  font-weight: 700;
+  color: var(--lacquer-red);
+  letter-spacing: -0.02em;
+}
+.clean-price-row .price-fob small {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--text-muted);
+  margin-left: 2px;
+}
+.clean-price-row .strike-price {
+  font-size: 13px;
+  color: var(--text-muted);
+  text-decoration: line-through;
+}
+
+/* ===== BENTO LAYER TILES ===== */
+.drawer-panel:not(.is-in-drawer) {
+  display: none !important;
+}
+.bento-drawer-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+  margin-top: 6px;
+}
+.bento-tile {
+  position: relative;
+  min-height: 190px;
+  padding: 20px;
+  border: 0;
+  border-radius: var(--radius-xl);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  align-items: flex-start;
+  gap: 8px;
+  text-align: left;
+  color: #fff;
+  cursor: pointer;
+  font-family: var(--font-sans);
+  background: #1c1917;
+  isolation: isolate;
+  box-shadow: var(--shadow-glass);
+  transition: transform 0.25s ease, box-shadow 0.25s ease;
+}
+.bento-tile::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  background-image: var(--tile-img);
+  background-size: cover;
+  background-position: center;
+  transition: transform 0.6s ease;
+}
+.bento-tile::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(180deg, rgba(0, 0, 0, 0.05) 20%, rgba(0, 0, 0, 0.62) 100%);
+}
+.bento-tile:hover {
+  transform: translateY(-3px);
+  box-shadow: var(--shadow-glass-lg);
+}
+.bento-tile:hover::before {
+  transform: scale(1.06);
+}
+.bento-tile--route {
+  background: linear-gradient(135deg, #0f766e 0%, #134e4a 55%, #b4833e 130%);
+}
+.bento-tile--route::after {
+  background: linear-gradient(180deg, transparent 30%, rgba(0, 0, 0, 0.35) 100%);
+}
+.bento-route {
+  position: absolute;
+  top: 18px;
+  left: 18px;
+  right: 18px;
+  width: calc(100% - 36px);
+  height: auto;
+  opacity: 0.9;
+}
+.bento-pill {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.2);
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+}
+.bento-title {
+  font-size: 19px;
+  font-weight: 700;
+  line-height: 1.25;
+  letter-spacing: -0.01em;
+  max-width: 88%;
+}
+.bento-arrow {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-size: 16px;
+  background: rgba(255, 255, 255, 0.9);
+  color: #1c1917;
+  transition: transform 0.25s ease;
+}
+.bento-tile:hover .bento-arrow {
+  transform: rotate(45deg);
+}
+
+/* ===== APPLE DRAWER ===== */
+.apple-drawer {
+  width: min(980px, 94vw);
+  max-height: 88vh;
+  margin: auto;
+  padding: 0;
+  border: 1px solid var(--glass-border);
+  border-radius: 28px;
+  background: rgba(250, 248, 244, 0.97);
+  box-shadow: 0 40px 90px rgba(0, 0, 0, 0.28);
+  overflow: hidden;
+}
+.apple-drawer[open] {
+  animation: drawer-in 0.32s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.apple-drawer::backdrop {
+  background: rgba(28, 25, 23, 0.38);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+}
+@keyframes drawer-in {
+  from { opacity: 0; transform: translateY(24px) scale(0.98); }
+  to { opacity: 1; transform: none; }
+}
+.drawer-body {
+  max-height: 88vh;
+  overflow-y: auto;
+  padding: 26px 26px 30px;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+.drawer-close {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  z-index: 2;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  border: 1px solid var(--glass-hairline);
+  background: #fff;
+  cursor: pointer;
+  font-size: 14px;
+}
+.drawer-body .is-in-drawer {
+  margin: 0;
+}
+
+@media (max-width: 760px) {
+  .bento-drawer-grid {
+    grid-template-columns: 1fr;
+  }
+}

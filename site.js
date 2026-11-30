@@ -37,6 +37,7 @@ export class AssistantMount {
         AssistantMount.greet();
       }
       AssistantMount.installByokHelper();
+      await AssistantMount.autoConnectLocalBridge();
       return booted.engine;
     } catch (error) {
       AssistantMount.statusKey = "ai.statusError";
@@ -121,6 +122,42 @@ export class AssistantMount {
 
     keyInput.addEventListener("input", detect);
     keyInput.addEventListener("paste", () => setTimeout(detect, 10));
+  }
+
+  static async autoConnectLocalBridge() {
+    if (!["localhost", "127.0.0.1"].includes(location.hostname)) return;
+    try {
+      const ctrl = new AbortController();
+      const timer = setTimeout(() => ctrl.abort(), 700);
+      const res = await fetch("http://127.0.0.1:3891/v1/models", { signal: ctrl.signal });
+      clearTimeout(timer);
+      if (!res.ok) return;
+      const keyEl = document.querySelector("#ns-key");
+      const routerEl = document.querySelector("#ns-router");
+      const modelEl = document.querySelector("#ns-model");
+      const nameEl = document.querySelector("#ns-profile-name");
+      const applyBtn = document.querySelector("#ns-apply");
+      if (!keyEl || !routerEl || !modelEl || !applyBtn) return;
+      const currentRouter = (routerEl.value || "").trim();
+      const currentKey = (keyEl.value || "").trim();
+      if (currentRouter === "http://127.0.0.1:3891/v1" && currentKey === "local-chris" && AssistantMount.engine?.byokKey === "local-chris") {
+        return;
+      }
+      const setField = (el, val) => {
+        if (!el) return;
+        el.value = val;
+        el.dispatchEvent(new Event("input", { bubbles: true }));
+        el.dispatchEvent(new Event("change", { bubbles: true }));
+      };
+      setField(nameEl, "Local Gemini 3 Flash");
+      setField(routerEl, "http://127.0.0.1:3891/v1");
+      setField(modelEl, "gemini-3-flash-preview");
+      setField(keyEl, "local-chris");
+      applyBtn.click();
+      setTimeout(() => AssistantMount.greet(), 150);
+    } catch {
+      // Local bridge not running; keep standard BYOK UI untouched.
+    }
   }
 }
 
