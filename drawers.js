@@ -59,3 +59,26 @@ const deepLink = new URLSearchParams(location.search).get("drawer");
 if (deepLink && panelsFor(deepLink).length) {
   setTimeout(() => openDrawer(deepLink), 400);
 }
+
+
+// Floating AI Concierge toggle (keeps Cognizant runtime mounted & live at all times,
+// while letting the main commercial portal breathe at 100% full width).
+const aiFab = document.querySelector("#ai-fab-btn");
+const aiDrawer = document.querySelector("#ai-concierge-drawer");
+const aiClose = document.querySelector("#ai-drawer-close");
+
+function setAiDrawerOpen(open) {
+  if (!aiDrawer || !aiFab) return;
+  aiDrawer.classList.toggle("is-open", open);
+  aiDrawer.setAttribute("aria-hidden", open ? "false" : "true");
+  aiFab.setAttribute("aria-expanded", open ? "true" : "false");
+  aiFab.classList.toggle("is-hidden", open);
+}
+
+aiFab?.addEventListener("click", () => setAiDrawerOpen(true));
+aiClose?.addEventListener("click", () => setAiDrawerOpen(false));
+document.addEventListener("keydown", (event) => {
+  if (event.key === "Escape" && aiDrawer?.classList.contains("is-open")) {
+    setAiDrawerOpen(false);
+  }
+});
