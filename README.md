@@ -1,6 +1,9 @@
 # VietCraft & OCOP Cooperative Portal (Partner Site #2)
 
-**Partner Site #2** in the **VietOrigin Export OS 3D** Open Agentic Web MVP 0.3 cross-site demonstration (`http://127.0.0.1:3890/vietcraft_coop`).
+**Partner Site #2** in the **VietOrigin Export OS 3D** Open Agentic Web MVP 0.3 cross-site demonstration:
+- **Live Site:** https://chrisakiet-boop.github.io/vietcraft-coop-portal/
+- **Agent Discovery:** https://chrisakiet-boop.github.io/vietcraft-coop-portal/.well-known/nsdeploy-agent.json
+- **Peer Site #1 (VietOrigin Export OS 3D):** https://chrisakiet-boop.github.io/vietorigin-export-os-3d/
 
 ## Real-World Vietnamese Heritage & Social Impact Story
 **VietCraft & OCOP Cooperative Portal** empowers 4 authentic Vietnamese craft villages and highland agricultural cooperatives to publish direct FOB export quotes, ready export-lot inventory, international certifications (`C/O Form EUR.1`, `OCOP 5-Star`, `OEKO-TEX`, `Rainforest Alliance`, `EU/USDA Organic`), and shipping lead times onto the **Open Agentic Web** with **$0 server cost** (100% static bundle).
@@ -18,8 +21,9 @@ By connecting directly to peer AI export platforms such as **VietOrigin Export O
 - `website_get_cooperative_catalog(category?)` — Returns the 4 Vietnamese heritage & 5-Star OCOP products (`all`, `ceramics`, `silk`, `coffee`, `tea`) with direct FOB vs middleman pricing, ready stock, and direct artisan/farmer income uplift.
 - `website_get_artisan_capacity(region?)` — Returns live export-ready lot counts, member households, certifications, and FOB lead times across 4 Vietnamese cooperatives (`all`, `hanoi`, `lam_dong`, `yen_bai`).
 
-## Run Locally (Port 3890)
+## Live Deployment & Local Preview
+- **Public Production URL:** https://chrisakiet-boop.github.io/vietcraft-coop-portal/
+- **Local Development (Optional):**
 ```bash
-node ../_spec/agentic-web/skills/agentify-website/scripts/serve_site.mjs --dir . --port 3890
+python3 -m http.server 3890
 ```
-Open `http://127.0.0.1:3890` in your browser.
